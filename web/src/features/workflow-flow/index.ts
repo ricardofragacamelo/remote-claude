@@ -26,6 +26,8 @@ export { ACTION_DRAG } from './types/flow';
 export type {
   CanvasEditing,
   ChangeMark,
+  FailureBand,
+  FailureMark,
   Move,
   NodeMenuItem,
   WorkflowGraphViewProps,

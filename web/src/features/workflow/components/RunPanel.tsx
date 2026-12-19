@@ -17,6 +17,7 @@ import { BatchList } from './BatchList';
 import { ImportedRunBadge } from './ImportedRunBadge';
 import { RetentionNotice } from './RetentionNotice';
 import { RunBatchTabs } from './RunBatchTabs';
+import { RunGantt } from './RunGantt';
 import { RunControlsBar } from './RunControlsBar';
 import { ResumeAfterEdit } from './ResumeAfterEdit';
 import { RunFlow } from './RunFlow';
@@ -80,7 +81,16 @@ export interface EditAndResume {
 }
 
 type Tab =
-  'flow' | 'batches' | 'timeline' | 'notes' | 'decisions' | 'errors' | 'commits' | 'cost' | 'text';
+  | 'flow'
+  | 'batches'
+  | 'timeline'
+  | 'gantt'
+  | 'notes'
+  | 'decisions'
+  | 'errors'
+  | 'commits'
+  | 'cost'
+  | 'text';
 
 /**
  * One run (plan 32, B-38; plan 34, B-31, B-32; plan 36, B-23; proposal §11.1): the head live —
@@ -112,6 +122,8 @@ const TABS: readonly (readonly [Tab, string, boolean])[] = [
   ['flow', 'workflow.panel.flow', false],
   ['batches', 'workflow.panel.batches', true],
   ['timeline', 'workflow.panel.timeline', false],
+  // Plan 42, B-22: each step and batch on the axis of time.
+  ['gantt', 'workflow.panel.gantt', false],
   ['notes', 'workflow.panel.notes', true],
   ['decisions', 'workflow.panel.decisions', false],
   ['errors', 'workflow.panel.errors', false],
@@ -310,6 +322,9 @@ function LoadedRun({
         </TabsContent>
         <TabsContent value="timeline">
           <RunTimeline run={run} controls={controls} {...opener} />
+        </TabsContent>
+        <TabsContent value="gantt">
+          <RunGantt run={run} />
         </TabsContent>
         <TabsContent value="decisions">
           <Decisions run={run} />

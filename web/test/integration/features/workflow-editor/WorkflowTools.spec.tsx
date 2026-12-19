@@ -772,17 +772,28 @@ describe('the versions — plan 36, B-19', () => {
     await user.click(
       within(list).getByLabelText(t('workflowEditor.history.compare', { number: 2 })),
     );
-    // The diff: the older on the left, each side named by its version.
+    // The diff opens in its own window (plan 42, B-19): the older on the left, each side named.
+    await user.click(
+      within(list).getByRole('button', {
+        name: t('workflowEditor.compare.action', { older: 1, newer: 2 }),
+      }),
+    );
+    const compared = await screen.findByRole('dialog', {
+      name: t('workflowEditor.compare.title', { older: 1, newer: 2 }),
+    });
     expect(
-      await within(list).findByRole('textbox', {
-        name: t('workflowEditor.history.version', { number: 1 }),
+      await within(compared).findByRole('textbox', {
+        name: t('workflowEditor.compare.version', { version: 1 }),
       }),
     ).toHaveValue(EDITED_TEXT);
     expect(
-      within(list).getByRole('textbox', {
-        name: t('workflowEditor.history.version', { number: 2 }),
+      within(compared).getByRole('textbox', {
+        name: t('workflowEditor.compare.version', { version: 2 }),
       }),
     ).toHaveValue(TEXT);
+    await user.click(
+      within(compared).getByRole('button', { name: t('workflowEditor.compare.close') }),
+    );
 
     const [, older] = within(list).getAllByRole('listitem');
     await user.click(

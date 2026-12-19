@@ -28,7 +28,7 @@ export interface FlowPanelProps {
   /** The gestures that edit the text (B-16, B-17) and the path of a test to stand out (B-21). */
   readonly gestures?: Pick<
     WorkflowGraphViewProps,
-    'onMoved' | 'onLinked' | 'onDropAction' | 'highlighted' | 'simulated' | 'editing'
+    'onMoved' | 'onLinked' | 'onDropAction' | 'highlighted' | 'simulated' | 'failures' | 'editing'
   >;
   /** What makes the shortcuts of the canvas live while the focus is in it (plan 40, D-03). */
   readonly focusKeys?: FocusKeyContextProps;
@@ -45,6 +45,8 @@ export interface FlowPanelProps {
   onRearrange?(): void;
   /** What floats over the drawing, outside it — the list of actions of a "+" (plan 40, B-07). */
   readonly overlay?: React.ReactNode;
+  /** The control of a layer of the drawing, in its bar — "where it fails most" (plan 42, B-16). */
+  readonly layer?: React.ReactNode;
 }
 
 /** The keys of the history, whatever the system calls its modifier. */
@@ -71,6 +73,7 @@ interface FlowToolbarProps {
   onRearrange?(): void;
   readonly direction?: FlowPanelProps['direction'];
   onExport?(format: 'svg' | 'png'): void;
+  readonly layer?: React.ReactNode;
 }
 
 /** The way the drawing flows, turned by one button: down, or right (plan 40, B-16; D-05). */
@@ -137,6 +140,7 @@ function FlowToolbar(props: FlowToolbarProps): React.JSX.Element {
           {t('workflowEditor.flow.sketch')}
         </p>
       )}
+      {props.layer}
       <div className="ml-auto flex items-center gap-2">
         {props.direction !== undefined && (
           <DirectionButton direction={props.direction} dimmed={props.dimmed} />
@@ -245,6 +249,7 @@ export function FlowPanel(props: FlowPanelProps): React.JSX.Element {
         sketch={graph.sketch === true}
         dimmed={props.dimmed === true}
         {...toolbarExtras(props)}
+        layer={props.layer}
       />
       <FlowNotes graph={graph} notice={props.notice ?? null} />
       {props.overlay}

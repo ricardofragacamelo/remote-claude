@@ -1,8 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { WorkflowDetailPayload, WorkflowVersionListPayload } from '@remote-claude/contracts';
+import type {
+  WorkflowActivationListPayload,
+  WorkflowDetailPayload,
+  WorkflowVersion,
+  WorkflowVersionListPayload,
+} from '@remote-claude/contracts';
 
 import type { AppError } from '@/shared/api/errors';
 import {
+  fetchActivations,
   fetchWorkflowVersion,
   fetchWorkflowVersions,
   restoreWorkflowVersion,
@@ -28,12 +34,37 @@ export function useVersionHistory(workflowId: string) {
   return { list, restore };
 }
 
-/** The text of one version — `null` while it is read. */
-export function useVersionText(workflowId: string, version: number): string | null {
-  const query = useQuery({
+/** One version, whole — its text and its graph; a version never changes, so it is read once. */
+function useVersion(workflowId: string, version: number) {
+  return useQuery<WorkflowVersion, AppError>({
     queryKey: ['workflows', 'detail', workflowId, 'version', version],
     queryFn: () => fetchWorkflowVersion(workflowId, version),
     staleTime: Number.POSITIVE_INFINITY,
   });
-  return query.data?.source ?? null;
+}
+
+/** Two versions of a comparison, the older first — `null` while each is read (plan 42, B-19). */
+export interface VersionPair {
+  readonly before: WorkflowVersion | null;
+  readonly after: WorkflowVersion | null;
+  /** A side that could not be read (S-113). */
+  readonly error: AppError | null;
+}
+
+export function useVersionPair(workflowId: string, pair: readonly [number, number]): VersionPair {
+  const before = useVersion(workflowId, Math.min(...pair));
+  const after = useVersion(workflowId, Math.max(...pair));
+  return {
+    before: before.data ?? null,
+    after: after.data ?? null,
+    error: before.error ?? after.error,
+  };
+}
+
+/** The history of the activations (plan 42, B-21): the one on, and the one on before it. */
+export function useActivations(workflowId: string) {
+  return useQuery<WorkflowActivationListPayload, AppError>({
+    queryKey: ['workflows', 'detail', workflowId, 'activations'],
+    queryFn: () => fetchActivations(workflowId),
+  });
 }

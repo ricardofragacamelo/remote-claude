@@ -24,6 +24,9 @@ export { workflowHelpExtras } from './lib/help';
 // The editor of plan 36 reuses the review of an activation, the folders a workflow may name and the
 // live watch of the workflows (B-15, B-18, B-19).
 export { ActivationDialog } from './components/ActivationDialog';
+export { ActivationSummary } from './components/ActivationSummary';
+export { RunGantt } from './components/RunGantt';
+export { ManualRunDialog } from './components/ManualRunDialog';
 export type { ActivationDialogProps, ReviewedVersion } from './components/ActivationDialog';
 // Describing a new workflow makes it as "New workflow" does (plan 41, B-12).
 export { ErrorLine } from './components/ErrorLine';

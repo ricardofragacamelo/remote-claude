@@ -2,6 +2,18 @@ import type { WorkflowGraph, WorkflowGraphEdge, WorkflowGraphNode } from '@remot
 
 import type { DrawnState } from '../lib/flow-graph';
 
+/** The share of failures of a step, in three bands — or none with no history (plan 42, S-100, S-101). */
+export type FailureBand = 'low' | 'medium' | 'high' | 'none';
+
+/** What the layer "where it fails most" puts on a node: its band, its numbers, and its tooltip. */
+export interface FailureMark {
+  readonly band: FailureBand;
+  /** Translated: "20 % · 3.2 s · US$ 0.12", or "no data". */
+  readonly text: string;
+  /** Translated: the last failure and the split by agent. */
+  readonly tip: string;
+}
+
 /** What a step of a comparison is to the text before: new, taken out, or saying something else (plan 41). */
 export type ChangeMark = 'added' | 'removed' | 'changed';
 
@@ -22,6 +34,8 @@ export interface WorkflowGraphViewProps {
   readonly highlighted?: ReadonlySet<string>;
   /** The steps a test failed on purpose — their own mark, never a real failure's (plan 42, S-72). */
   readonly simulated?: ReadonlySet<string>;
+  /** "Where it fails most" (plan 42, B-16): the band of each step and what its history says. */
+  readonly failures?: ReadonlyMap<string, FailureMark>;
   /** The groups the person closed and opened — view state, never the workflow's (S-83). */
   readonly closedByPerson?: ReadonlySet<string>;
   readonly openedByPerson?: ReadonlySet<string>;

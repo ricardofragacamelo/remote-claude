@@ -108,7 +108,7 @@ O que falta é ligar essas peças no editor, com quatro capacidades novas no bac
 | F1 | [Backend — teste](F1-backend-test.md) | início e falhas no dry-run, escopo, casos de teste, boas práticas | B-03…B-06 | ✅ |
 | F2 | [Backend — execução e versões](F2-backend-run.md) | estatísticas por passo, histórico de ativações, voltar à anterior | B-07, B-08 | ✅ |
 | F3 | [Web — dados e teste](F3-web-data-test.md) | dados e completar, testar de um passo, simular falha, casos, rascunho, boas práticas | B-09…B-14 | ✅ |
-| F4 | [Web — execução e versões](F4-web-run-versions.md) | executar, onde falha, estimativa, permissões, comparar, diff, voltar, linha do tempo | B-15…B-22 | 🔲 |
+| F4 | [Web — execução e versões](F4-web-run-versions.md) | executar, onde falha, estimativa, permissões, comparar, diff, voltar, linha do tempo | B-15…B-22 | ✅ |
 | F5 | [E2E](F5-e2e.md) | o ciclo pela porta do usuário; os portões completos | B-23, B-24 | 🔲 |
 
 ## Mapa de normas

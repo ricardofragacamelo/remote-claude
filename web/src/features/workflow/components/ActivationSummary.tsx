@@ -24,6 +24,10 @@ const KINDS: Readonly<Record<SensitiveKind, string>> = {
   notify: 'workflow.activationKind.notify',
   folder: 'workflow.activationKind.folder',
   engine: 'workflow.activationKind.engine',
+  mail: 'workflow.activationKind.mail',
+  webhook: 'workflow.activationKind.webhook',
+  content: 'workflow.activationKind.content',
+  schedule: 'workflow.activationKind.schedule',
 };
 
 /** The grants a reviewer looks for first, in the order of what they can do. */
@@ -46,7 +50,14 @@ const GROUPED: ReadonlySet<string | null> = new Set(GROUPS.map(([kind]) => kind)
  * What a version hands out (plan 32, S-189; plan 36, D-52): every grant once, by what it can do, and
  * then each step with the very lines of the text it comes from, a click away.
  */
-export function ActivationSummary({ text }: { readonly text: string }): React.JSX.Element {
+export function ActivationSummary({
+  text,
+  onLine,
+}: {
+  readonly text: string;
+  /** A line of the text a click goes to — the panel of permissions of the editor (plan 42, S-109). */
+  onLine?(line: number): void;
+}): React.JSX.Element {
   const { t } = useTranslation();
   const heading = useId();
   const review = reviewOf(text);
@@ -75,7 +86,7 @@ export function ActivationSummary({ text }: { readonly text: string }): React.JS
           <ul className="divide-y divide-border rounded-md border border-border">
             {review.steps.map((step) => (
               <li key={step.name ?? ''}>
-                <StepRow step={step} />
+                <StepRow step={step} onLine={onLine} />
               </li>
             ))}
           </ul>
@@ -142,7 +153,13 @@ function GrantGroup({ title, icon: Icon, scopes }: GrantGroupProps): React.JSX.E
 }
 
 /** One step: what it is at a glance, and its lines — with their numbers — once opened. */
-function StepRow({ step }: { readonly step: StepReview }): React.JSX.Element {
+function StepRow({
+  step,
+  onLine,
+}: {
+  readonly step: StepReview;
+  onLine?: ((line: number) => void) | undefined;
+}): React.JSX.Element {
   const { t } = useTranslation();
   return (
     <details className="group">
@@ -166,7 +183,7 @@ function StepRow({ step }: { readonly step: StepReview }): React.JSX.Element {
       </summary>
       <ul className="flex flex-col gap-1 border-t border-border bg-muted/40 px-3 py-2 text-ui-sm">
         {step.lines.map((line) => (
-          <SourceLine key={line.line} line={line} />
+          <SourceLine key={line.line} line={line} onLine={onLine} />
         ))}
       </ul>
     </details>
@@ -174,13 +191,30 @@ function StepRow({ step }: { readonly step: StepReview }): React.JSX.Element {
 }
 
 /** A line of the text as it is written, with what it does and where it is. */
-function SourceLine({ line }: { readonly line: SensitiveLine }): React.JSX.Element {
+function SourceLine({
+  line,
+  onLine,
+}: {
+  readonly line: SensitiveLine;
+  onLine?: ((line: number) => void) | undefined;
+}): React.JSX.Element {
   const { t } = useTranslation();
+  const where = t('workflow.activation.line', { line: line.line });
   return (
     <li data-kind={line.kind} className="grid grid-cols-[4.5rem_8rem_1fr] gap-x-2">
-      <span className="text-muted-foreground">
-        {t('workflow.activation.line', { line: line.line })}
-      </span>{' '}
+      {onLine === undefined ? (
+        <span className="text-muted-foreground">{where}</span>
+      ) : (
+        <button
+          type="button"
+          className="text-left text-primary underline-offset-2 hover:underline"
+          onClick={() => {
+            onLine(line.line);
+          }}
+        >
+          {where}
+        </button>
+      )}{' '}
       <span>{t(KINDS[line.kind])}</span> <code className="break-all">{line.text}</code>
     </li>
   );

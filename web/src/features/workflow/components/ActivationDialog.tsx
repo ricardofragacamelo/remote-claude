@@ -5,6 +5,7 @@ import type { WorkflowIssue, WorkflowVersion } from '@remote-claude/contracts';
 
 import { TextDiff } from '@/features/editor';
 import { DialogFrame } from '@/shared/components/DialogFrame';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { LoadStatus } from '@/shared/components/LoadStatus';
 import { Button } from '@/shared/components/ui/button';
@@ -28,6 +29,11 @@ export interface ActivationDialogProps {
    * D-16): never in the way of turning it on.
    */
   readonly review?: (about: ReviewedVersion) => ReactNode;
+  /**
+   * The drawing of the version against the active one, drawn by who has one to offer — the editor
+   * (plan 42, B-20, D-13): a tab beside the diff of the text.
+   */
+  readonly drawing?: (pair: { readonly before: number; readonly after: number }) => ReactNode;
   onClose(): void;
 }
 
@@ -41,6 +47,7 @@ export function ActivationDialog({
   workflowId,
   version: chosen,
   review,
+  drawing,
   onClose,
 }: ActivationDialogProps): React.JSX.Element {
   const { t } = useTranslation();
@@ -68,7 +75,12 @@ export function ActivationDialog({
     >
       {detail.error === null ? (
         <>
-          <ActivationBody workflowId={workflowId} activeVersion={activeVersion} reviewed={latest} />
+          <ActivationBody
+            workflowId={workflowId}
+            activeVersion={activeVersion}
+            reviewed={latest}
+            drawing={drawing}
+          />
           {latest?.check.valid === true &&
             review?.({ workflowId, version: latest.head.number, text: latest.source })}
         </>
@@ -146,11 +158,13 @@ function ActivationBody({
   workflowId,
   activeVersion,
   reviewed,
+  drawing,
 }: {
   readonly workflowId: string;
   readonly activeVersion: number | null;
   /** The version under review, once there is one to show. */
   readonly reviewed: WorkflowVersion | undefined;
+  readonly drawing?: ActivationDialogProps['drawing'] | undefined;
 }): React.JSX.Element {
   const { t } = useTranslation();
   const active = useWorkflowVersion(workflowId, activeVersion);
@@ -172,6 +186,11 @@ function ActivationBody({
       text={latest.source}
       previous={active.data?.source ?? null}
       errors={latest.check.valid ? [] : latest.check.errors}
+      drawing={
+        activeVersion === null
+          ? null
+          : (drawing?.({ before: activeVersion, after: latest.head.number }) ?? null)
+      }
     />
   );
 }
@@ -180,9 +199,50 @@ interface ReviewProps {
   readonly text: string;
   readonly previous: string | null;
   readonly errors: readonly WorkflowIssue[];
+  /** The drawing of the change, beside the diff of the text (plan 42, B-20). */
+  readonly drawing?: ReactNode;
 }
 
-function Review({ text, previous, errors }: ReviewProps): React.JSX.Element {
+/** The diff of the text, and — when the screen offers one — the drawing of the change in a tab. */
+function Changes({
+  text,
+  previous,
+  drawing,
+}: {
+  readonly text: string;
+  readonly previous: string;
+  readonly drawing: ReactNode;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  const diff = (
+    <div className="h-80">
+      <TextDiff
+        original={previous}
+        modified={text}
+        language="yaml"
+        originalLabel={t('workflow.activation.activeSide')}
+        modifiedLabel={t('workflow.activation.newSide')}
+      />
+    </div>
+  );
+  if (drawing === null || drawing === undefined) {
+    return diff;
+  }
+  return (
+    <Tabs defaultValue="text">
+      <TabsList aria-label={t('workflow.activation.changes')}>
+        <TabsTrigger value="text">{t('workflow.activation.textTab')}</TabsTrigger>
+        <TabsTrigger value="drawing">{t('workflow.activation.drawingTab')}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="text">{diff}</TabsContent>
+      <TabsContent value="drawing">
+        <div className="h-80">{drawing}</div>
+      </TabsContent>
+    </Tabs>
+  );
+}
+
+function Review({ text, previous, errors, drawing }: ReviewProps): React.JSX.Element {
   const { t } = useTranslation();
   const changes = useId();
 
@@ -222,15 +282,7 @@ function Review({ text, previous, errors }: ReviewProps): React.JSX.Element {
           <h3 id={changes} className="text-ui font-semibold">
             {t('workflow.activation.changes')}
           </h3>
-          <div className="h-80">
-            <TextDiff
-              original={previous}
-              modified={text}
-              language="yaml"
-              originalLabel={t('workflow.activation.activeSide')}
-              modifiedLabel={t('workflow.activation.newSide')}
-            />
-          </div>
+          <Changes text={text} previous={previous} drawing={drawing} />
         </section>
       )}
     </div>

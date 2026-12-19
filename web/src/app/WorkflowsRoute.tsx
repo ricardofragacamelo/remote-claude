@@ -77,6 +77,20 @@ function useListAssistant(): WorkflowAssistant {
   };
 }
 
+/** A session of a run, opened in the panel of its folder (plan 32, S-205). */
+function useSessionWatcher(): (session: { readonly id: string; readonly folder: string }) => void {
+  const navigate = useNavigate();
+  return useCallback(
+    (session) => {
+      void navigate({
+        to: '/workbench',
+        search: { folder: session.folder, session: session.id },
+      });
+    },
+    [navigate],
+  );
+}
+
 /** Opens one run's panel. */
 function useRunOpener(): (runId: string) => void {
   const navigate = useNavigate();
@@ -171,6 +185,7 @@ export function WorkflowEditorRoute(): React.JSX.Element {
   const { workflowId } = useParams({ from: '/_frame/workflows/$workflowId/edit' });
   const search = useSearch({ from: '/_frame/workflows/$workflowId/edit' });
   const navigate = useNavigate();
+  const watchSession = useSessionWatcher();
   const toRun = (target: RunTarget): void => {
     void navigate({
       to: '/workflows/runs/$runId',
@@ -219,6 +234,7 @@ export function WorkflowEditorRoute(): React.JSX.Element {
             }}
             assistant={assistantEntryOf(search)}
             step={search.run === undefined ? (search.step ?? null) : null}
+            onWatchSession={watchSession}
             {...resume}
           />
         </Suspense>
@@ -248,6 +264,7 @@ export function RunRoute(): React.JSX.Element {
   const { runId } = useParams({ from: '/_frame/workflows/runs/$runId' });
   const search = useSearch({ from: '/_frame/workflows/runs/$runId' });
   const navigate = useNavigate();
+  const watchSession = useSessionWatcher();
   return (
     <ScreenFrame
       title={t('workflow.panel.title')}
@@ -282,12 +299,7 @@ export function RunRoute(): React.JSX.Element {
             search: diagnoseSearchOf(request),
           });
         }}
-        onWatchSession={(session) => {
-          void navigate({
-            to: '/workbench',
-            search: { folder: session.folder, session: session.id },
-          });
-        }}
+        onWatchSession={watchSession}
         onOpenConversation={(conversation) => {
           // Read-only, in the history of its folder (plan 33, B-17).
           void navigate({

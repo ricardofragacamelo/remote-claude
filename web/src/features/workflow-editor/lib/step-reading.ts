@@ -176,3 +176,14 @@ export function stepAtLine(graph: WorkflowGraph, line: number): string | null {
   }
   return best?.id ?? null;
 }
+
+/** A drawing with nothing in it — a text that never read. */
+export const EMPTY_GRAPH: WorkflowGraph = {
+  nodes: [],
+  edges: [],
+  groups: [],
+  width: 0,
+  height: 0,
+  layoutDegraded: false,
+  collapsed: false,
+};

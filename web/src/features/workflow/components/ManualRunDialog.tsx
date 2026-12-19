@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WorkflowOutlineInputsItem } from '@remote-claude/contracts';
 
@@ -15,6 +16,8 @@ export interface ManualRunDialogProps {
   /** A run that started — never one held by the global switch, which the dialog says itself. */
   onStarted(runId: string): void;
   onClose(): void;
+  /** What the screen says under the form of [inputs] — the estimate of the editor (plan 42, B-17). */
+  readonly estimate?: (inputs: Readonly<Record<string, unknown>>) => ReactNode;
 }
 
 /** What each refusal of a field says — named in full so the i18n check sees each key. */
@@ -118,6 +121,7 @@ export function ManualRunDialog(props: ManualRunDialogProps): React.JSX.Element 
           onChange={(value) => setValues({ ...values, [input.name]: value })}
         />
       ))}
+      {props.estimate?.(inputsOf(inputs, values))}
       {problems.size === 0 && <ErrorLine error={start.error} />}
       {held && (
         <p role="status" className="text-ui-sm">

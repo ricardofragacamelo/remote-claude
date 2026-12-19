@@ -5598,7 +5598,9 @@
       "shell": "Runs in a session, without asking",
       "text": "Text of the version",
       "title": "Activate {{name}}",
-      "wholeWorkflow": "The whole workflow"
+      "wholeWorkflow": "The whole workflow",
+      "textTab": "Text",
+      "drawingTab": "Drawing"
     },
     "badge": {
       "opened": "Opened by the workflow {{name}}",
@@ -5760,7 +5762,8 @@
       "errorResolved": "Resolved.",
       "diagnosis": "Probable cause: {{cause}}",
       "flow": "Flow",
-      "askAssistant": "Fix with the assistant"
+      "askAssistant": "Fix with the assistant",
+      "gantt": "Gantt"
     },
     "status": {
       "label": "Workflow runs in progress: {{count}}, the newest of {{name}}",
@@ -5774,7 +5777,11 @@
       "engine": "Agent",
       "folder": "Folder",
       "notify": "Notice",
-      "session": "Session"
+      "session": "Session",
+      "mail": "email",
+      "webhook": "webhook",
+      "content": "content out",
+      "schedule": "schedule"
     },
     "runRule": {
       "required": "Fill in this field.",
@@ -6270,6 +6277,22 @@
       "triggerChanges": "The files that changed.",
       "triggerTruncated": "Whether more files changed than listed.",
       "triggerFiredAt": "The time the schedule fired."
+    },
+    "gantt": {
+      "title": "Timeline of the run",
+      "bar": "{{name}}: {{status}}, {{duration}}",
+      "batch": "{{step}} · {{item}}",
+      "gathered": "{{step}} · {{count}} batches",
+      "empty": "No step has started yet.",
+      "zoom": "{{zoom}}×",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Fit the whole run",
+      "span": "The run took {{duration}}",
+      "step": "Step",
+      "state": "State",
+      "start": "Starts at",
+      "duration": "Duration"
     }
   },
   "workflowFlow": {
@@ -6395,7 +6418,8 @@
       "history": "History of the edits",
       "focus": "Focus on the drawing",
       "unfocus": "Leave the focus",
-      "validWarnings": "Valid · warnings: {{count}}"
+      "validWarnings": "Valid · warnings: {{count}}",
+      "run": "Run"
     },
     "screen": {
       "title": "Workflow editor",
@@ -6502,7 +6526,10 @@
       "moveNote": "Moved a note",
       "removeNote": "Removed a note",
       "setLayout": "Turned the drawing",
-      "setTopField": "Changed {{field}}"
+      "setTopField": "Changed {{field}}",
+      "back": "Back to v{{version}}",
+      "onSince": "on since {{from}}",
+      "wasOn": "was on from {{from}} to {{to}}"
     },
     "test": {
       "title": "Test",
@@ -6622,7 +6649,8 @@
       "label": "Show",
       "step": "Step",
       "test": "Test results",
-      "history": "Versions"
+      "history": "Versions",
+      "permissions": "Permissions"
     },
     "rearrange": {
       "title": "Rearrange the drawing?",
@@ -6752,7 +6780,8 @@
       "focus": "Workflow: focus mode",
       "turnDrawing": "Workflow: turn the drawing",
       "exportSvg": "Workflow: export the drawing as SVG",
-      "exportPng": "Workflow: export the drawing as PNG"
+      "exportPng": "Workflow: export the drawing as PNG",
+      "run": "Run the workflow"
     },
     "selection": {
       "title": "The steps chosen",
@@ -7087,6 +7116,70 @@
     "testRemedy": {
       "retry": "Try again — goes on as a success",
       "ignoreAndContinue": "Ignore and continue"
+    },
+    "compare": {
+      "action": "Compare v{{older}} and v{{newer}}",
+      "title": "Version {{older}} against version {{newer}}",
+      "help": "The text side by side, and the drawing with what was added, taken out and changed.",
+      "close": "Close",
+      "tabs": "How to compare",
+      "text": "Text",
+      "drawing": "Drawing",
+      "canvas": "Comparison of {{name}}",
+      "loading": "Reading the versions…",
+      "same": "The two versions say the same.",
+      "version": "Version {{version}}"
+    },
+    "estimate": {
+      "range": "Between {{min}} and {{max}}, by the last {{runs}} runs",
+      "missing": "{{count}} step(s) of the way have no history for the agent they would use.",
+      "none": "No finished run yet: nothing to estimate the cost by."
+    },
+    "failures": {
+      "toggle": "Where it fails most",
+      "version": "Which versions",
+      "allVersions": "Every version",
+      "activeVersion": "The active version",
+      "trigger": "Which trigger",
+      "runs": "Last {{count}} runs",
+      "legend": "Bands of failures",
+      "noData": "no data",
+      "numbers": "{{rate}}% · {{duration}} · {{cost}}",
+      "noFailure": "No failure in the runs counted.",
+      "last": "Last failure: {{code}}, {{at}}",
+      "agent": "{{agent}}: {{failures}} of {{runs}} failed",
+      "unknownAgent": "unknown agent"
+    },
+    "failuresBand": {
+      "low": "up to 10%",
+      "medium": "up to 30%",
+      "high": "above 30%",
+      "none": "no data"
+    },
+    "failuresTrigger": {
+      "all": "Any trigger",
+      "manual": "By hand",
+      "schedule": "Scheduled",
+      "session_closed": "Session closed",
+      "session_turnCompleted": "Turn completed"
+    },
+    "permissions": {
+      "title": "Permissions",
+      "help": "What this workflow will be able to do, as the text says now: each line takes you to the text.",
+      "agents": "Agents of the sessions",
+      "session": "Session {{step}}",
+      "responder": "Responder {{name}}",
+      "defaulted": "Where nothing is chosen, the agent's configured default."
+    },
+    "run": {
+      "notActive": "Turn the workflow on to run it: \"Save and activate\".",
+      "unsaved": "Save first: the run takes the active version, not the text on screen.",
+      "notActiveVersion": "The active version is not the one on screen: \"Save and activate\" first."
+    },
+    "runMode": {
+      "title": "Running",
+      "help": "The states come live on the drawing. Going back to editing does not stop the run.",
+      "back": "Back to editing"
     }
   },
   "workflowAction": {

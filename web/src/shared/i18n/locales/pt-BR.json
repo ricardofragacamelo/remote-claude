@@ -5598,7 +5598,9 @@
       "shell": "Executa numa sessão, sem perguntar",
       "text": "Texto da versão",
       "title": "Ativar {{name}}",
-      "wholeWorkflow": "O workflow inteiro"
+      "wholeWorkflow": "O workflow inteiro",
+      "textTab": "Texto",
+      "drawingTab": "Desenho"
     },
     "badge": {
       "opened": "Aberta pelo workflow {{name}}",
@@ -5760,7 +5762,8 @@
       "errorResolved": "Resolvido.",
       "diagnosis": "Causa provável: {{cause}}",
       "flow": "Fluxo",
-      "askAssistant": "Corrigir com o assistente"
+      "askAssistant": "Corrigir com o assistente",
+      "gantt": "Gantt"
     },
     "status": {
       "label": "Execuções de workflow em andamento: {{count}}, a mais nova de {{name}}",
@@ -5774,7 +5777,11 @@
       "engine": "Agente",
       "folder": "Pasta",
       "notify": "Aviso",
-      "session": "Sessão"
+      "session": "Sessão",
+      "mail": "email",
+      "webhook": "webhook",
+      "content": "conteúdo saindo",
+      "schedule": "agendamento"
     },
     "runRule": {
       "required": "Preencha este campo.",
@@ -6270,6 +6277,22 @@
       "triggerChanges": "Os arquivos que mudaram.",
       "triggerTruncated": "Se mudaram mais arquivos que os listados.",
       "triggerFiredAt": "A hora em que o agendamento disparou."
+    },
+    "gantt": {
+      "title": "Linha do tempo da execução",
+      "bar": "{{name}}: {{status}}, {{duration}}",
+      "batch": "{{step}} · {{item}}",
+      "gathered": "{{step}} · {{count}} lotes",
+      "empty": "Nenhum passo começou ainda.",
+      "zoom": "{{zoom}}×",
+      "zoomIn": "Aproximar",
+      "zoomOut": "Afastar",
+      "fit": "Enquadrar a execução inteira",
+      "span": "A execução levou {{duration}}",
+      "step": "Passo",
+      "state": "Estado",
+      "start": "Começa em",
+      "duration": "Duração"
     }
   },
   "workflowFlow": {
@@ -6395,7 +6418,8 @@
       "history": "Histórico das edições",
       "focus": "Focar no desenho",
       "unfocus": "Sair do foco",
-      "validWarnings": "Válido · avisos: {{count}}"
+      "validWarnings": "Válido · avisos: {{count}}",
+      "run": "Executar"
     },
     "screen": {
       "title": "Editor de workflow",
@@ -6502,7 +6526,10 @@
       "moveNote": "Moveu uma nota",
       "removeNote": "Apagou uma nota",
       "setLayout": "Girou o desenho",
-      "setTopField": "Mudou {{field}}"
+      "setTopField": "Mudou {{field}}",
+      "back": "Voltar à v{{version}}",
+      "onSince": "ativa desde {{from}}",
+      "wasOn": "esteve ativa de {{from}} a {{to}}"
     },
     "test": {
       "title": "Testar",
@@ -6622,7 +6649,8 @@
       "label": "Mostrar",
       "step": "Passo",
       "test": "Resultado do teste",
-      "history": "Versões"
+      "history": "Versões",
+      "permissions": "Permissões"
     },
     "rearrange": {
       "title": "Reorganizar o desenho?",
@@ -6752,7 +6780,8 @@
       "focus": "Workflow: modo foco",
       "turnDrawing": "Workflow: girar o desenho",
       "exportSvg": "Workflow: exportar o desenho como SVG",
-      "exportPng": "Workflow: exportar o desenho como PNG"
+      "exportPng": "Workflow: exportar o desenho como PNG",
+      "run": "Executar o workflow"
     },
     "selection": {
       "title": "Os passos escolhidos",
@@ -7087,6 +7116,70 @@
     "testRemedy": {
       "retry": "Tentar de novo — segue como sucesso",
       "ignoreAndContinue": "Ignorar e continuar"
+    },
+    "compare": {
+      "action": "Comparar v{{older}} e v{{newer}}",
+      "title": "Versão {{older}} contra a versão {{newer}}",
+      "help": "O texto lado a lado, e o desenho com o que foi acrescentado, tirado e mudado.",
+      "close": "Fechar",
+      "tabs": "Como comparar",
+      "text": "Texto",
+      "drawing": "Desenho",
+      "canvas": "Comparação de {{name}}",
+      "loading": "Lendo as versões…",
+      "same": "As duas versões dizem a mesma coisa.",
+      "version": "Versão {{version}}"
+    },
+    "estimate": {
+      "range": "Entre {{min}} e {{max}}, pelas últimas {{runs}} execuções",
+      "missing": "{{count}} passo(s) do caminho sem histórico para o agente que usariam.",
+      "none": "Nenhuma execução terminada ainda: sem histórico para estimar o custo."
+    },
+    "failures": {
+      "toggle": "Onde mais falha",
+      "version": "Quais versões",
+      "allVersions": "Todas as versões",
+      "activeVersion": "A versão ativa",
+      "trigger": "Qual gatilho",
+      "runs": "Últimas {{count}} execuções",
+      "legend": "Faixas de falha",
+      "noData": "sem dados",
+      "numbers": "{{rate}}% · {{duration}} · {{cost}}",
+      "noFailure": "Nenhuma falha nas execuções contadas.",
+      "last": "Última falha: {{code}}, {{at}}",
+      "agent": "{{agent}}: {{failures}} de {{runs}} falharam",
+      "unknownAgent": "agente desconhecido"
+    },
+    "failuresBand": {
+      "low": "até 10%",
+      "medium": "até 30%",
+      "high": "acima de 30%",
+      "none": "sem dados"
+    },
+    "failuresTrigger": {
+      "all": "Qualquer gatilho",
+      "manual": "À mão",
+      "schedule": "Agendado",
+      "session_closed": "Sessão fechada",
+      "session_turnCompleted": "Turno concluído"
+    },
+    "permissions": {
+      "title": "Permissões",
+      "help": "O que este workflow vai poder fazer, pelo texto de agora: cada linha leva ao texto.",
+      "agents": "Agentes das sessões",
+      "session": "Sessão {{step}}",
+      "responder": "Respondedor {{name}}",
+      "defaulted": "Onde nada é escolhido, o padrão configurado do agente."
+    },
+    "run": {
+      "notActive": "Ative o workflow para executar: \"Salvar e ativar\".",
+      "unsaved": "Salve antes: a execução usa a versão ativa, não o texto da tela.",
+      "notActiveVersion": "A versão ativa não é a da tela: \"Salvar e ativar\" antes."
+    },
+    "runMode": {
+      "title": "Em execução",
+      "help": "Os estados chegam ao vivo no desenho. Voltar a editar não para a execução.",
+      "back": "Voltar a editar"
     }
   },
   "workflowAction": {

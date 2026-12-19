@@ -13,6 +13,9 @@ export interface WorkflowEditorCommandsInput {
   save(): void;
   saveAndActivate(): void;
   test(): void;
+  /** "Run" (plan 42, B-15) — only when the run is not refused. */
+  run?(): void;
+  readonly canRun?: boolean;
   setMode(mode: EditorMode): void;
   undo(): void;
   redo(): void;
@@ -28,6 +31,7 @@ const LABELS = {
   save: 'workflowEditor.command.save',
   saveAndActivate: 'workflowEditor.command.saveAndActivate',
   test: 'workflowEditor.command.test',
+  run: 'workflowEditor.command.run',
   modeDesign: 'workflowEditor.command.modeDesign',
   modeText: 'workflowEditor.command.modeText',
   modeConfig: 'workflowEditor.command.modeConfig',
@@ -66,6 +70,14 @@ export function useWorkflowEditorCommands(input: WorkflowEditorCommandsInput): v
     command('save', 'file', input.save),
     command('saveAndActivate', 'file', input.saveAndActivate),
     command('test', 'view', input.test),
+    command(
+      'run',
+      'view',
+      () => {
+        input.run?.();
+      },
+      () => input.canRun === true,
+    ),
     command(
       'modeDesign',
       'view',

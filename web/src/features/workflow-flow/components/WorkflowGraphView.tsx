@@ -81,9 +81,19 @@ function dataOf(
     direction: props.graph.direction === 'right' ? 'right' : 'down',
     ...markOf(props.marks, node.id),
     ...simulatedOf(props.simulated, node.id),
+    ...failureOf(props.failures, node.id),
     ...handlers,
     ...editingOf(props.editing, node.id),
   };
+}
+
+/** The mark of "where it fails most" of a step — nothing with the layer off (plan 42, B-16). */
+function failureOf(
+  failures: WorkflowGraphViewProps['failures'],
+  id: string,
+): Pick<FlowNodeData, 'failure'> {
+  const mark = failures?.get(id);
+  return mark === undefined ? {} : { failure: mark };
 }
 
 /** The failure a test made on purpose of a step — nothing outside a test (plan 42, S-72). */

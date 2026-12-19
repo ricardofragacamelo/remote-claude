@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { WorkflowAction, WorkflowGraph } from '@remote-claude/contracts';
+import type { WorkflowAction, WorkflowGraph, WorkflowSchedule } from '@remote-claude/contracts';
 
 import { ActivationDialog } from '@/features/workflow';
 import type { ActivationDialogProps } from '@/features/workflow';
@@ -22,6 +22,10 @@ import { StepPanel } from './StepPanel';
 import { isRun } from '../lib/document-gestures';
 import { nodeOfText } from '../lib/step-reading';
 import { VersionHistory } from './VersionHistory';
+import { ActivationDrawing } from './VersionCompare';
+import { PermissionsPanel } from './PermissionsPanel';
+import { useAgentDirectory } from '../hooks/useAgentDirectory';
+import { sessionAgentLines } from '../lib/session-agents';
 
 /** What the panel under the text needs of the editor. */
 export interface EditorSideProps {
@@ -36,11 +40,19 @@ export interface EditorSideProps {
   readonly check: TextCheck;
   readonly tools: EditorTools;
   readonly test: DryRunState;
+  /** The name of the workflow — what the drawing of a comparison is called (plan 42, B-19). */
+  readonly name: string;
+  /** When the version on fires next, for the panel of permissions (plan 42, D-17). */
+  readonly schedule?: WorkflowSchedule | null;
+  /** The estimate of the way the last test went (plan 42, B-17). */
+  readonly estimate?: React.ReactNode;
   /** Where the test begins and what fails in it (plan 42, B-11). */
   readonly setup: TestSetup;
   /** The test cases of the workflow (plan 42, B-12). */
   readonly cases: TestCases;
   onActivate(version: number): void;
+  /** A line of the text a panel goes to — the mode Text, the line shown (plan 42, S-109). */
+  onGoLine(line: number): void;
   /** "Show in the text": the text mode, the step's lines selected (plan 39, S-70). */
   onShowText(step: string): void;
   /** "Ask the assistant" about a step (plan 41, B-10). */
@@ -82,17 +94,48 @@ function SideTab(props: EditorSideProps): React.JSX.Element {
           setup={props.setup}
           cases={props.cases}
           text={props.document.text}
+          extra={props.estimate}
+        />
+      );
+    case 'permissions':
+      return (
+        <PermissionsTab
+          text={props.document.text}
+          onGoLine={props.onGoLine}
+          schedule={props.schedule ?? null}
         />
       );
     case 'history':
       return (
         <VersionHistory
           workflowId={props.workflowId}
+          name={props.name}
           onActivate={props.onActivate}
           onRestored={props.onRestored}
         />
       );
   }
+}
+
+/** "Permissions": the panel, with the agents of the sessions of the text (plan 42, B-18). */
+function PermissionsTab({
+  text,
+  onGoLine,
+  schedule,
+}: {
+  readonly text: string;
+  onGoLine(line: number): void;
+  readonly schedule: WorkflowSchedule | null;
+}): React.JSX.Element {
+  const directory = useAgentDirectory(text);
+  return (
+    <PermissionsPanel
+      text={text}
+      agents={sessionAgentLines(text, directory)}
+      onGoLine={onGoLine}
+      schedule={schedule}
+    />
+  );
 }
 
 /** The chosen step: what it is, its form and its ways out — drawn anew for each step. */
@@ -150,6 +193,7 @@ export function EditorDialogs({
   onRearranged,
   onCopied,
   review,
+  name,
 }: {
   readonly workflowId: string;
   readonly save: SaveControl;
@@ -162,6 +206,8 @@ export function EditorDialogs({
   onCopied(id: string): void;
   /** The review of the assistant inside the review of an activation (plan 41, B-13). */
   readonly review: NonNullable<ActivationDialogProps['review']>;
+  /** The name of the workflow, for the drawing of the change (plan 42, B-20). */
+  readonly name: string;
 }): React.JSX.Element {
   const { t } = useTranslation();
   const copy = (): void => {
@@ -201,6 +247,9 @@ export function EditorDialogs({
           workflowId={workflowId}
           {...(activating === 'latest' ? {} : { version: activating })}
           review={review}
+          drawing={({ before, after }) => (
+            <ActivationDrawing workflowId={workflowId} pair={[before, after]} name={name} />
+          )}
           onClose={onActivated}
         />
       )}

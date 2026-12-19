@@ -10,7 +10,7 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F4 — o web: execução e versões (F0–F3 fechadas com `pnpm verify` verde em 2026-12-19)
+**Fase corrente:** F5 — o e2e e os portões completos (F0–F4 fechadas com `pnpm verify` verde em 2026-12-19)
 **Última atualização:** 2026-12-19
 **Bloqueios:** nenhum
 
@@ -19,7 +19,7 @@ F0 ████████████████████ 100%   ✅ concl
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
-F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F4 ████████████████████ 100%   ✅ concluída
 F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
 
@@ -35,9 +35,9 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F1](F1-backend-test.md) | B-03…B-06 | 4/4 | ✅ |
 | [F2](F2-backend-run.md) | B-07, B-08 | 2/2 | ✅ |
 | [F3](F3-web-data-test.md) | B-09…B-14 | 6/6 | ✅ |
-| [F4](F4-web-run-versions.md) | B-15…B-22 | 0/8 | 🔲 |
+| [F4](F4-web-run-versions.md) | B-15…B-22 | 8/8 | ✅ |
 | [F5](F5-e2e.md) | B-23, B-24 | 0/2 | 🔲 |
-| **Total** | **B-01…B-24** | **14/24** | 🔄 |
+| **Total** | **B-01…B-24** | **22/24** | 🔄 |
 
 ---
 
@@ -45,7 +45,7 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 151 | 48 | 0 | 103 | 0 |
+| [Matriz](scenarios.md) | 151 | 7 | 0 | 144 | 0 |
 
 ---
 
@@ -56,7 +56,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 24 | 0 | 0 | 24 | 0 |
+| [Decisões](decisions.md) | 25 | 0 | 0 | 25 | 0 |
 
 ---
 
@@ -71,6 +71,7 @@ Um registro por **ciclo**, conforme o
 | 2 | 2026-12-19 | F0–F2 | 7 (cobertura) — funções de `workflows.schema.ts` em 87,9 % | a tabela `workflow_test_cases` acrescentou callbacks do Drizzle que nenhum teste lia, e o arquivo já passava raspando com as tabelas dos planos 34 e 37 | o spec do schema lê a tabela nova, o índice das estatísticas, a coluna do agente e as tabelas de lotes, entregas e agendamentos | vermelho → reinício do portão 1 |
 | 3 | 2026-12-19 | F0–F2 | — | — | — | `pnpm verify` verde (portões 1–7; cobertura 1 836 s): F0, F1 e F2 fechadas |
 | 4 | 2026-12-19 | F3 | — | — | — | `pnpm verify` verde no primeiro ciclo (portões 1–7; cobertura 1 814 s): F3 fechada |
+| 5 | 2026-12-19 | F4 | — | — | — | `pnpm verify` verde no primeiro ciclo (portões 1–7; cobertura 1 841 s): F4 fechada |
 
 ---
 

@@ -1,6 +1,17 @@
 /** What a line of a workflow does that its reviewer should see before turning it on (S-189). */
 export type SensitiveKind =
-  'autonomy' | 'allow' | 'session' | 'command' | 'notify' | 'folder' | 'engine';
+  | 'autonomy'
+  | 'allow'
+  | 'session'
+  | 'command'
+  | 'notify'
+  | 'folder'
+  | 'engine'
+  // Plan 42, D-17: what a workflow sends outside, and when it runs by itself.
+  | 'mail'
+  | 'webhook'
+  | 'content'
+  | 'schedule';
 
 /** One line worth a look, with what it is. */
 export interface SensitiveLine {
@@ -15,6 +26,10 @@ const RULES: readonly (readonly [RegExp, SensitiveKind])[] = [
   [/\baction:\s*session\.start\b/, 'session'],
   [/\b(command|verify):\s*\S/, 'command'],
   [/\baction:\s*notify\b/, 'notify'],
+  [/\baction:\s*email\.send\b|^\s*to:\s*\S/, 'mail'],
+  [/\baction:\s*webhook\.call\b|^\s*url:\s*\S/, 'webhook'],
+  [/\bincludeContent:\s*true\b/, 'content'],
+  [/\bon:\s*schedule\b|^\s*(cron|timezone):\s*\S/, 'schedule'],
   [/\b(workspace|folder):\s*\S/, 'folder'],
   [/\bengine:\s*\S/, 'engine'],
 ];

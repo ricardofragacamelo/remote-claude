@@ -1234,7 +1234,8 @@ de fluxo mais usados ([39 · D-02](../../plans/39-workflow-editor-redesign/decis
     **Desenho** (a comparação do plano 41, com a legenda); a mesma versão dos dois lados diz "iguais".
     A revisão da ativação abre no diff contra a versão ativa, com a aba Desenho; **Voltar à vN** abre a
     revisão da versão anterior, e só a confirmação ativa. Versões marca quando cada versão esteve ativa;
-  - **a linha do tempo** da execução, aba do painel dela: um Gantt em CSS — uma linha por passo e por
+  - **a linha do tempo** da execução, a aba **Gantt** do painel dela ("Linha do tempo" segue sendo a
+    lista de passos): um Gantt em CSS — uma linha por passo e por
     lote, a barra do início ao fim na cor do estado, a espera em outra textura —, eixo relativo ao
     início, zoom horizontal com limites e enquadrar, os lotes agrupados por passo acima de 200 linhas
     (com expandir), crescendo ao vivo, e a tabela equivalente para leitores de tela.

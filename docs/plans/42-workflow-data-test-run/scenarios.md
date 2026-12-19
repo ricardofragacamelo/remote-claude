@@ -143,47 +143,47 @@ algo de verdade e sem que voltar uma versão ative algo sem revisão.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-93 | Executar aparece com o workflow ativo e salvo; com mudança por salvar, diz por quê | eq | integração | — | B-15 | ⬜ |
-| S-94 | executar abre o formulário de entradas e, ao iniciar, o editor entra no modo Execução | est | integração | — | B-15 | ⬜ |
-| S-95 | os estados chegam ao vivo no desenho e no inspetor | eq | integração | — | B-15 | ⬜ |
-| S-96 | "Voltar a editar" sai do modo, e a execução continua na lista | est | integração | — | B-15 | ⬜ |
-| S-97 | o pedido de execução recusado (pausa global, limite) mostra o motivo no formulário | err | integração | o código da execução | B-15 | ⬜ |
-| S-98 | "Iniciar" clicado duas vezes inicia uma execução | idem | integração | — | B-15 | ⬜ |
-| S-99 | a camada "onde mais falha" pinta os nós nas três faixas, com legenda | eq | integração | — | B-16 | ⬜ |
-| S-100 | as faixas nas fronteiras: 0 %, 10 %, 10,1 %, 30 % e 30,1 % | fron | unit | — | B-16 | ⬜ |
-| S-101 | um passo sem histórico fica neutro, com "sem dados" | fron | integração | — | B-16 | ⬜ |
-| S-102 | a camada desliga no modo Execução e volta ao sair | est | integração | — | B-16 | ⬜ |
-| S-103 | a estimativa soma os passos do caminho, com mínimo e máximo | eq | unit | — | B-17 | ⬜ |
-| S-104 | a estimativa conta os passos sem dados e diz quantos | fron | unit | — | B-17 | ⬜ |
-| S-105 | sem nenhuma execução terminada, a estimativa não aparece e o formulário diz por quê | fron | integração | — | B-17 | ⬜ |
-| S-106 | um caminho que repete um passo três vezes soma o custo três vezes | eq | unit | — | B-17 | ⬜ |
-| S-136 | trocar o modelo de um passo (ou o do topo, no mesmo motor) faz a estimativa usar só o histórico do agente novo; sem ele, o passo conta como "sem dados para este agente" ([D-16](decisions.md#f0--normas-e-contrato)) | est | unit | — | B-17 | ⬜ |
-| S-107 | o painel Permissões mostra a autonomia, as sessões, as pastas e os avisos do texto | eq | integração | — | B-18 | ⬜ |
-| S-108 | mudar a autonomia no texto atualiza o painel | est | integração | — | B-18 | ⬜ |
-| S-109 | uma linha do painel leva ao trecho do texto | eq | integração | — | B-18 | ⬜ |
-| S-110 | sem nada sensível, o painel diz isso | fron | integração | — | B-18 | ⬜ |
-| S-137 | o painel Permissões diz, por sessão e por responder, o agente, o modelo e o esforço efetivos; vazio mostra o padrão do agente, e uma sessão de outro motor não mostra o modelo do topo ([D-16](decisions.md#f0--normas-e-contrato)) | eq | integração | — | B-18 | ⬜ |
-| S-111 | comparar a v2 e a v5 mostra o diff do texto e o desenho com as marcas | eq | integração | — | B-19 | ⬜ |
-| S-112 | comparar uma versão com ela mesma diz "iguais" | fron | integração | — | B-19 | ⬜ |
-| S-113 | a versão que falha ao carregar mostra o erro na comparação | err | integração | — | B-19 | ⬜ |
-| S-114 | a revisão da ativação abre no diff contra a ativa e tem a aba Desenho | eq | integração | — | B-20 | ⬜ |
-| S-115 | a primeira ativação mostra o texto inteiro | fron | integração | — | B-20 | ⬜ |
-| S-116 | "Voltar à v7" aparece só com anterior | fron | integração | — | B-21 | ⬜ |
-| S-117 | voltar abre a revisão da v7, e só a confirmação ativa | est | integração | — | B-21 | ⬜ |
-| S-118 | a versão ativada por outra aba enquanto a revisão estava aberta dá o 409 com a mensagem | conc | integração | — | B-21 | ⬜ |
-| S-119 | Versões marca os períodos em que cada versão esteve ativa | eq | integração | — | B-21 | ⬜ |
-| S-120 | a linha do tempo mostra uma barra por passo, do início ao fim, na cor do estado | eq | integração | — | B-22 | ⬜ |
-| S-121 | a espera de uma decisão tem a textura própria | eq | integração | — | B-22 | ⬜ |
-| S-122 | 200 linhas mostram tudo; 201 agrupam os itens de lote por passo | fron | unit | — | B-22 | ⬜ |
-| S-123 | "expandir" um grupo mostra os itens dele | est | integração | — | B-22 | ⬜ |
-| S-124 | numa execução em curso, a barra do passo rodando cresce ao vivo | est | integração | — | B-22 | ⬜ |
-| S-125 | um passo sem fim (parado) mostra a barra até a parada | fron | unit | — | B-22 | ⬜ |
-| S-126 | a tabela equivalente existe para leitores de tela, e o axe passa | eq | integração | — | B-22 | ⬜ |
-| S-127 | o zoom horizontal tem limites e volta ao enquadrar | fron | unit | — | B-22 | ⬜ |
-| S-128 | as chaves novas existem nos dois idiomas, com até 3 segmentos | eq | unit | — | B-09…B-22 | ⬜ |
-| S-149 | Permissões e a revisão da ativação mostram o email (destino, conteúdo), o webhook (rótulo, origem, conteúdo, resposta lida) e o agendamento (cron, fuso, próximas execuções) (D-17) | eq | integração | — | B-18, B-20 | ⬜ |
-| S-150 | Executar num workflow agendado ou disparado por sessão abre o formulário manual e inicia uma execução manual (D-17) | eq | integração | — | B-15 | ⬜ |
-| S-151 | os filtros de versão e de gatilho de "onde mais falha" mudam os números e a estimativa (D-17) | est | integração | — | B-16, B-17 | ⬜ |
+| S-93 | Executar aparece com o workflow ativo e salvo; com mudança por salvar, diz por quê | eq | integração | — | B-15 | ✅ |
+| S-94 | executar abre o formulário de entradas e, ao iniciar, o editor entra no modo Execução | est | integração | — | B-15 | ✅ |
+| S-95 | os estados chegam ao vivo no desenho e no inspetor | eq | integração | — | B-15 | ✅ |
+| S-96 | "Voltar a editar" sai do modo, e a execução continua na lista | est | integração | — | B-15 | ✅ |
+| S-97 | o pedido de execução recusado (pausa global, limite) mostra o motivo no formulário | err | integração | o código da execução | B-15 | ✅ |
+| S-98 | "Iniciar" clicado duas vezes inicia uma execução | idem | integração | — | B-15 | ✅ |
+| S-99 | a camada "onde mais falha" pinta os nós nas três faixas, com legenda | eq | integração | — | B-16 | ✅ |
+| S-100 | as faixas nas fronteiras: 0 %, 10 %, 10,1 %, 30 % e 30,1 % | fron | unit | — | B-16 | ✅ |
+| S-101 | um passo sem histórico fica neutro, com "sem dados" | fron | integração | — | B-16 | ✅ |
+| S-102 | a camada desliga no modo Execução e volta ao sair | est | integração | — | B-16 | ✅ |
+| S-103 | a estimativa soma os passos do caminho, com mínimo e máximo | eq | unit | — | B-17 | ✅ |
+| S-104 | a estimativa conta os passos sem dados e diz quantos | fron | unit | — | B-17 | ✅ |
+| S-105 | sem nenhuma execução terminada, a estimativa não aparece e o formulário diz por quê | fron | integração | — | B-17 | ✅ |
+| S-106 | um caminho que repete um passo três vezes soma o custo três vezes | eq | unit | — | B-17 | ✅ |
+| S-136 | trocar o modelo de um passo (ou o do topo, no mesmo motor) faz a estimativa usar só o histórico do agente novo; sem ele, o passo conta como "sem dados para este agente" ([D-16](decisions.md#f0--normas-e-contrato)) | est | unit | — | B-17 | ✅ |
+| S-107 | o painel Permissões mostra a autonomia, as sessões, as pastas e os avisos do texto | eq | integração | — | B-18 | ✅ |
+| S-108 | mudar a autonomia no texto atualiza o painel | est | integração | — | B-18 | ✅ |
+| S-109 | uma linha do painel leva ao trecho do texto | eq | integração | — | B-18 | ✅ |
+| S-110 | sem nada sensível, o painel diz isso | fron | integração | — | B-18 | ✅ |
+| S-137 | o painel Permissões diz, por sessão e por responder, o agente, o modelo e o esforço efetivos; vazio mostra o padrão do agente, e uma sessão de outro motor não mostra o modelo do topo ([D-16](decisions.md#f0--normas-e-contrato)) | eq | integração | — | B-18 | ✅ |
+| S-111 | comparar a v2 e a v5 mostra o diff do texto e o desenho com as marcas | eq | integração | — | B-19 | ✅ |
+| S-112 | comparar uma versão com ela mesma diz "iguais" | fron | integração | — | B-19 | ✅ |
+| S-113 | a versão que falha ao carregar mostra o erro na comparação | err | integração | — | B-19 | ✅ |
+| S-114 | a revisão da ativação abre no diff contra a ativa e tem a aba Desenho | eq | integração | — | B-20 | ✅ |
+| S-115 | a primeira ativação mostra o texto inteiro | fron | integração | — | B-20 | ✅ |
+| S-116 | "Voltar à v7" aparece só com anterior | fron | integração | — | B-21 | ✅ |
+| S-117 | voltar abre a revisão da v7, e só a confirmação ativa | est | integração | — | B-21 | ✅ |
+| S-118 | a versão ativada por outra aba enquanto a revisão estava aberta dá o 409 com a mensagem | conc | integração | — | B-21 | ✅ |
+| S-119 | Versões marca os períodos em que cada versão esteve ativa | eq | integração | — | B-21 | ✅ |
+| S-120 | a linha do tempo mostra uma barra por passo, do início ao fim, na cor do estado | eq | integração | — | B-22 | ✅ |
+| S-121 | a espera de uma decisão tem a textura própria | eq | integração | — | B-22 | ✅ |
+| S-122 | 200 linhas mostram tudo; 201 agrupam os itens de lote por passo | fron | unit | — | B-22 | ✅ |
+| S-123 | "expandir" um grupo mostra os itens dele | est | integração | — | B-22 | ✅ |
+| S-124 | numa execução em curso, a barra do passo rodando cresce ao vivo | est | integração | — | B-22 | ✅ |
+| S-125 | um passo sem fim (parado) mostra a barra até a parada | fron | unit | — | B-22 | ✅ |
+| S-126 | a tabela equivalente existe para leitores de tela, e o axe passa | eq | integração | — | B-22 | ✅ |
+| S-127 | o zoom horizontal tem limites e volta ao enquadrar | fron | unit | — | B-22 | ✅ |
+| S-128 | as chaves novas existem nos dois idiomas, com até 3 segmentos | eq | unit | — | B-09…B-22 | ✅ |
+| S-149 | Permissões e a revisão da ativação mostram o email (destino, conteúdo), o webhook (rótulo, origem, conteúdo, resposta lida) e o agendamento (cron, fuso, próximas execuções) (D-17) | eq | integração | — | B-18, B-20 | ✅ |
+| S-150 | Executar num workflow agendado ou disparado por sessão abre o formulário manual e inicia uma execução manual (D-17) | eq | integração | — | B-15 | ✅ |
+| S-151 | os filtros de versão e de gatilho de "onde mais falha" mudam os números e a estimativa (D-17) | est | integração | — | B-16, B-17 | ✅ |
 
 ## E2E e portões — B-23, B-24
 

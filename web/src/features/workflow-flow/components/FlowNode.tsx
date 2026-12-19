@@ -17,7 +17,7 @@ import {
   nodeName,
 } from '../lib/flow-words';
 import { nodeFormAt } from '../types/flow';
-import type { ChangeMark, NodeForm, NodeMenuItem } from '../types/flow';
+import type { ChangeMark, FailureMark, NodeForm, NodeMenuItem } from '../types/flow';
 import { NodeMenu, RenameField } from './NodeMenu';
 import { ErrorCount, StateBadge } from './StateBadge';
 
@@ -50,6 +50,8 @@ export interface FlowNodeData extends Record<string, unknown> {
   readonly mark?: ChangeMark;
   /** A test failed it on purpose (plan 42, S-72). */
   readonly simulated?: boolean;
+  /** Its band in "where it fails most" (plan 42, B-16). */
+  readonly failure?: FailureMark;
 }
 
 /**
@@ -163,6 +165,30 @@ function wordOf(data: FlowNodeData): string | null {
     return 'workflowFlow.node.simulated';
   }
   return data.mark === undefined ? null : MARK_LOOKS[data.mark].key;
+}
+
+/** The tone of each band: green, amber, red — and neutral with no history (S-100, S-101). */
+const BAND_TONES: Readonly<Record<FailureMark['band'], string>> = {
+  low: 'border-success/40 bg-success/10 text-success',
+  medium: 'border-warning/40 bg-warning/15 text-warning',
+  high: 'border-destructive/40 bg-destructive/10 text-destructive',
+  none: 'border-border bg-muted text-muted-foreground',
+};
+
+/** What the history says of the step: its numbers in the colour of its band, the rest in the tooltip. */
+function FailureBadge({ mark }: { readonly mark: FailureMark }): React.JSX.Element {
+  return (
+    <span
+      className={cn(
+        'ml-auto shrink-0 rounded-full border px-1.5 text-ui-xs',
+        BAND_TONES[mark.band],
+      )}
+      title={mark.tip}
+      data-band={mark.band}
+    >
+      {mark.text}
+    </span>
+  );
 }
 
 /** A failure the test made on purpose: its own icon and word, never the look of a real one (S-72). */
@@ -376,6 +402,7 @@ export function FlowNode({ data }: NodeProps<FlowNodeType>): React.JSX.Element {
         )}
         {data.mark !== undefined && <MarkBadge mark={data.mark} />}
         {data.simulated === true && <SimulatedBadge />}
+        {data.failure !== undefined && <FailureBadge mark={data.failure} />}
         {data.current && (
           <span className="rounded bg-primary px-1 text-primary-foreground">
             {t('workflowFlow.node.here')}

@@ -51,10 +51,14 @@ import type { AssistantEntry, EditorAssistant } from '../hooks/useEditorAssistan
 import { useDryRun } from '../hooks/useDryRun';
 import { useTestCases } from '../hooks/useTestCases';
 import { useWorkflowDraft } from '../hooks/useWorkflowDraft';
+import { useEditorRun } from '../hooks/useEditorRun';
+import { useFailureLayer } from '../hooks/useFailureLayer';
+import type { EditorRun } from '../hooks/useEditorRun';
+import { useActivations } from '../hooks/useVersionHistory';
 import { useTemplateCompletion } from '../hooks/useTemplateCompletion';
 import { useTestSetup } from '../hooks/useTestSetup';
 import { exampleInputs } from '../lib/test-inputs';
-import { stepIds } from '../lib/step-reading';
+import { EMPTY_GRAPH, stepIds } from '../lib/step-reading';
 import type { DryRunState } from '../hooks/useDryRun';
 import { useEditorTools } from '../hooks/useEditorTools';
 import { useSaveWorkflow } from '../hooks/useSaveWorkflow';
@@ -65,6 +69,9 @@ import { ResumeBanner } from './ResumeBanner';
 import type { ResumeBannerProps, ResumeEditing } from './ResumeBanner';
 import { SaveNotice } from './SaveNotice';
 import { DraftBanner } from './DraftBanner';
+import { RunForm, TestEstimate } from './RunForm';
+import { RunMode } from './RunMode';
+import { FailureLayerControls } from './FailureLayerControls';
 import { RemoveStepFix } from './RemoveStepFix';
 import { holds, linesOf, nodeAtLine, nodeOfIssue } from '../lib/selection';
 import { ActionPalette } from './ActionPalette';
@@ -94,17 +101,9 @@ export interface WorkflowEditorProps {
   readonly assistant?: AssistantEntry | null;
   /** The step chosen when the editor opens — the one a finding is in (plan 41, S-96). */
   readonly step?: string | null;
+  /** A session of a run started from the editor, opened in the panel of its folder (plan 42, B-15). */
+  onWatchSession?(session: { readonly id: string; readonly folder: string }): void;
 }
-
-const EMPTY_GRAPH: WorkflowGraph = {
-  nodes: [],
-  edges: [],
-  groups: [],
-  width: 0,
-  height: 0,
-  layoutDegraded: false,
-  collapsed: false,
-};
 
 /** What the editor shares between its panes: the text, its check, the chosen node and the view. */
 interface Editing {
@@ -349,6 +348,80 @@ function walkedBy(graph: WorkflowGraph, test: DryRunState): ReadonlySet<string> 
     ...result.path.map((step) => step.step),
     ...graph.edges.filter((edge) => pairs.has(`${edge.from}>${edge.to}`)).map((edge) => edge.id),
   ]);
+}
+
+/** The text once its model is there — `null` while the editor still loads. */
+function loadedText(document: WorkflowDocument): string | null {
+  return document.model === null ? null : document.text;
+}
+
+/** The way the last test went — `null` before a test answered. */
+function pathOf(test: DryRunState): readonly string[] | null {
+  return test.result?.path.map((each) => each.step) ?? null;
+}
+
+/** "Back to vN" of the bar: the version on before the active one, reviewed first (plan 42, B-21). */
+function usePrevious(
+  workflowId: string,
+  review: (version: number) => void,
+): { readonly version: number; onBack(): void } | null {
+  const previous = useActivations(workflowId).data?.previous ?? null;
+  return previous === null
+    ? null
+    : {
+        version: previous,
+        onBack: () => {
+          review(previous);
+        },
+      };
+}
+
+/** The drawing — or, in the mode Run, the run started from the editor (plan 42, B-15). */
+function RunSlot({
+  run,
+  drawing,
+  onWatchSession,
+}: {
+  readonly run: EditorRun;
+  readonly drawing: React.ReactNode;
+  readonly onWatchSession: WorkflowEditorProps['onWatchSession'] | undefined;
+}): React.JSX.Element {
+  if (run.runId === null) {
+    return <>{drawing}</>;
+  }
+  return (
+    <RunMode
+      runId={run.runId}
+      onBack={run.leave}
+      onWatchSession={onWatchSession ?? (() => undefined)}
+    />
+  );
+}
+
+/** The confirmation of a correction that removes a step, while one is asked (plan 42, D-05). */
+function RemovalOfFix({
+  issue,
+  onDone,
+  apply,
+}: {
+  readonly issue: WorkflowIssue | null;
+  onDone(): void;
+  apply(fix: NonNullable<WorkflowIssue['fix']>): unknown;
+}): React.JSX.Element | null {
+  const fix = issue?.fix;
+  if (fix === undefined) {
+    return null;
+  }
+  return (
+    <RemoveStepFix
+      step={fix.field}
+      onConfirm={() => {
+        apply(fix);
+        onDone();
+      }}
+      onClose={onDone}
+    />
+  );
 }
 
 /** The steps a test failed on purpose — their own mark on the drawing (plan 42, S-72). */
@@ -621,6 +694,8 @@ function useDrawingControls(input: {
   readonly workflow: WorkflowDetailPayload;
   readonly layout: EditorLayout;
   readonly editorLayout: ReturnType<typeof useEditorLayout>;
+  /** "Run" from the editor, in the palette too (plan 42, B-15). */
+  readonly run?: EditorRun;
   onNotice(message: string | null): void;
 }) {
   const { editing, tools, actions, workflow, layout, editorLayout } = input;
@@ -658,6 +733,10 @@ function useDrawingControls(input: {
       void actions.saveText();
     },
     saveAndActivate,
+    run: () => {
+      input.run?.ask();
+    },
+    canRun: input.run?.blocked === null,
     test: () => {
       editorLayout.setMode('design');
       actions.setTab('test');
@@ -741,10 +820,12 @@ function EditorBody({
   resume,
   entry,
   step,
+  onWatchSession,
 }: {
   readonly workflow: WorkflowDetailPayload;
   onBack(): void;
   onOpenWorkflow?(id: string): void;
+  readonly onWatchSession: WorkflowEditorProps['onWatchSession'] | undefined;
   readonly guard: boolean;
   readonly resume: Omit<ResumeBannerProps, 'workflow' | 'dirty'> | null;
   readonly entry: AssistantEntry | null;
@@ -766,10 +847,13 @@ function EditorBody({
   const [removing, setRemoving] = useState<WorkflowIssue | null>(null);
   const newer = workflow.latest.head.number > actions.save.base;
   const document = editing.document;
+  // "Run" from the editor, and its mode (plan 42, B-15); "Back to vN" (B-21).
+  const run = useEditorRun(workflow, document.dirty, actions.save.base);
+  const previous = usePrevious(workflow.id, actions.setActivating);
   // The text not saved, kept by the browser (plan 42, B-13).
   const draft = useWorkflowDraft(
     workflow.id,
-    document.model === null ? null : document.text,
+    loadedText(document),
     document.dirty,
     actions.save.base,
   );
@@ -828,6 +912,7 @@ function EditorBody({
     workflow,
     layout,
     editorLayout,
+    run,
     onNotice: setCanvasNotice,
   });
 
@@ -895,11 +980,14 @@ function EditorBody({
     actions.setTab('step');
     canvas.choose(id);
   };
+  // "Where it fails most" — off in the mode Run, where the run's own drawing takes its place (S-102).
+  const failures = useFailureLayer(workflow.id, stepIds(editing.graph));
   const drawing = (
     <Drawing assistant={assistant} name={workflow.name}>
       <FlowPanel
         workflowId={workflow.id}
         name={workflow.name}
+        layer={<FailureLayerControls layer={failures} />}
         graph={editing.graph}
         selected={editing.selected}
         onSelect={canvas.choose}
@@ -932,6 +1020,7 @@ function EditorBody({
           },
           highlighted: walkedBy(editing.graph, actions.test),
           simulated: simulatedBy(actions.test),
+          ...(failures.marks === undefined ? {} : { failures: failures.marks }),
           editing: canvas.editing,
         }}
       />
@@ -967,7 +1056,17 @@ function EditorBody({
             editorLayout.setFocus(!layout.focus);
           },
         }}
+        run={{ blocked: run.blocked, onRun: run.ask }}
+        previous={previous}
       />
+      {run.asking && (
+        <RunForm
+          workflow={workflow}
+          text={document.text}
+          onStarted={run.started}
+          onClose={run.dismiss}
+        />
+      )}
       {resume !== null && <ResumeBanner {...resume} workflow={workflow} dirty={document.dirty} />}
       <DraftBanner
         draft={draft}
@@ -1001,10 +1100,12 @@ function EditorBody({
             onNotice={setCanvasNotice}
           />
         }
-        drawing={drawing}
+        drawing={<RunSlot run={run} drawing={drawing} onWatchSession={onWatchSession} />}
         inspector={
           <EditorSide
             workflowId={workflow.id}
+            name={workflow.name}
+            schedule={workflow.schedule ?? null}
             tab={actions.tab}
             onTab={actions.setTab}
             graph={editing.graph}
@@ -1017,7 +1118,18 @@ function EditorBody({
             test={actions.test}
             setup={actions.setup}
             cases={actions.cases}
+            estimate={
+              <TestEstimate
+                workflowId={workflow.id}
+                text={document.text}
+                path={pathOf(actions.test)}
+              />
+            }
             onActivate={actions.setActivating}
+            onGoLine={(line) => {
+              editorLayout.setMode('text');
+              editing.showLine(line);
+            }}
             onRestored={(version, text) => {
               document.reload(text);
               actions.save.adopt(version);
@@ -1080,22 +1192,16 @@ function EditorBody({
           }}
         />
       )}
-      {removing?.fix !== undefined && (
-        <RemoveStepFix
-          step={removing.fix.field}
-          onConfirm={() => {
-            if (removing.fix !== undefined) {
-              tools.fix(removing.fix);
-            }
-            setRemoving(null);
-          }}
-          onClose={() => {
-            setRemoving(null);
-          }}
-        />
-      )}
+      <RemovalOfFix
+        issue={removing}
+        onDone={() => {
+          setRemoving(null);
+        }}
+        apply={tools.fix}
+      />
       <EditorDialogs
         workflowId={workflow.id}
+        name={workflow.name}
         save={actions.save}
         document={document}
         activating={actions.activating}
@@ -1143,6 +1249,7 @@ export function WorkflowEditor({
   onGiveUp,
   assistant = null,
   step = null,
+  onWatchSession,
 }: WorkflowEditorProps): React.JSX.Element {
   const { t } = useTranslation();
   const detail = useEditedWorkflow(workflowId);
@@ -1177,6 +1284,7 @@ export function WorkflowEditor({
           : { resuming, onResume: onResume ?? onBack, onGiveUp: onGiveUp ?? onBack }
       }
       {...(onOpenWorkflow === undefined ? {} : { onOpenWorkflow })}
+      onWatchSession={onWatchSession}
     />
   );
 }

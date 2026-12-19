@@ -369,6 +369,26 @@ describe('the canvas of a flow — plan 36, B-09', () => {
     );
   });
 
+  it('marks a failure the test made, and how often each step fails, in the colour of its band — plan 42, S-72, S-99', async () => {
+    canvas({
+      simulated: new Set(['review']),
+      failures: new Map([
+        ['send-back', { band: 'high', text: '60 % · 2.0 s', tip: 'Last failure: timeout' }],
+      ]),
+    });
+
+    await waitFor(() => {
+      expect(nodeOf('review')).not.toBeNull();
+    });
+    expect(nodeOf('review')).toHaveTextContent(t('workflowFlow.node.simulated'));
+    expect(nodeOf('review')?.querySelector('[data-simulated]')).not.toBeNull();
+    const badge = nodeOf('send-back')?.querySelector('[data-band]');
+    expect(badge).toHaveAttribute('data-band', 'high');
+    expect(badge).toHaveTextContent('60 % · 2.0 s');
+    expect(badge).toHaveAttribute('title', 'Last failure: timeout');
+    expect(badge?.className).toContain('border-destructive');
+  });
+
   it('says the canvas did not load, and trying again loads it — S-07', async () => {
     const DRAWN = 'drawn';
     const Canvas = () => <p>{DRAWN}</p>;

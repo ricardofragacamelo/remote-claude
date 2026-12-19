@@ -7,6 +7,7 @@ import {
   History as HistoryIcon,
   Maximize2,
   Minimize2,
+  Play,
   Redo2,
   Sparkles,
   Undo2,
@@ -67,6 +68,46 @@ export interface EditorTopBarProps {
   readonly edits?: { readonly state: HistoryState; onGo(entry: number): void };
   /** The focus mode: on or off, and the way to change it (plan 40, B-21). */
   readonly focus?: { readonly on: boolean; onToggle(): void };
+  /** "Run" (plan 42, B-15): why it is off — translated —, or `null` when it is on. */
+  readonly run?: { readonly blocked: string | null; onRun(): void };
+  /** "Back to vN" (plan 42, B-21): the version on before the active one, when there is one. */
+  readonly previous?: { readonly version: number; onBack(): void } | null;
+}
+
+/** "Back to vN" and "Run" — the run of plan 42 at hand, each saying why when it is off. */
+function RunButtons({
+  run,
+  previous,
+  busy,
+}: {
+  readonly run: EditorTopBarProps['run'] | undefined;
+  readonly previous: EditorTopBarProps['previous'] | undefined;
+  readonly busy: boolean;
+}): React.JSX.Element {
+  const { t } = useTranslation();
+  return (
+    <>
+      {previous !== undefined && previous !== null && (
+        <Button variant="outline" size="sm" className="gap-1.5" onClick={previous.onBack}>
+          <Undo2 aria-hidden className="size-4" />
+          {t('workflowEditor.history.back', { version: previous.version })}
+        </Button>
+      )}
+      {run !== undefined && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1.5"
+          disabled={busy || run.blocked !== null}
+          title={run.blocked ?? undefined}
+          onClick={run.onRun}
+        >
+          <Play aria-hidden className="size-4" />
+          {t('workflowEditor.top.run')}
+        </Button>
+      )}
+    </>
+  );
 }
 
 /** The words of each mode — named in full for the check of the catalogues. */
@@ -288,6 +329,7 @@ export function EditorTopBar(props: EditorTopBarProps): React.JSX.Element {
         />
       )}
       <div className="ml-auto flex items-center gap-2">
+        <RunButtons run={props.run} previous={props.previous} busy={props.busy} />
         <Button variant="outline" size="sm" disabled={props.busy} onClick={props.onTest}>
           {t('workflowEditor.top.test')}
         </Button>

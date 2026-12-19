@@ -4,7 +4,9 @@ import type {
   WorkflowDetailPayload,
   WorkflowDryRun,
   WorkflowDryRunRequest,
+  WorkflowActivationListPayload,
   WorkflowScopePayload,
+  WorkflowStepStatsPayload,
   WorkflowTestCase,
   WorkflowTestCaseDetailPayload,
   WorkflowTestCaseListPayload,
@@ -131,4 +133,26 @@ export function removeTestCase(id: string, caseId: string): Promise<void> {
 /** Every case of the workflow over [yaml], the text on the editor (plan 42, S-35). */
 export function runTestCases(id: string, yaml: string): Promise<WorkflowTestCaseRunPayload> {
   return api.post(`/workflows/${enc(id)}/test-cases/run`, { yaml });
+}
+
+/** The times each version was on, and the one on before the active one (plan 42, B-21). */
+export function fetchActivations(id: string): Promise<WorkflowActivationListPayload> {
+  return api.get(`/workflows/${enc(id)}/activations`);
+}
+
+/** Which runs the statistics count (plan 42, D-06, D-17). */
+export interface StepStatsAsk {
+  readonly runs: number;
+  readonly version: 'all' | 'active';
+  readonly trigger: string;
+}
+
+/** The statistics by step of the last runs (plan 42, B-16). */
+export function fetchStepStats(id: string, ask: StepStatsAsk): Promise<WorkflowStepStatsPayload> {
+  const query = new URLSearchParams({
+    runs: String(ask.runs),
+    version: ask.version,
+    trigger: ask.trigger,
+  });
+  return api.get(`/workflows/${enc(id)}/step-stats?${query.toString()}`);
 }
