@@ -6,7 +6,7 @@ library;
 import 'dart:convert';
 
 import 'package:remote_claude/core/network/contracts/protocol.g.dart' as wire;
-import 'package:remote_claude/features/workflow/data/mappers/workflow_mapper.dart';
+import 'package:remote_claude/core/network/wire_body.dart';
 import 'package:remote_claude/features/workflow/domain/entities/run_batch.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
 

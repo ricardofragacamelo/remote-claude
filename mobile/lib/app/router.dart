@@ -18,6 +18,7 @@ import 'package:remote_claude/features/auth/auth.dart';
 import 'package:remote_claude/features/connection/connection.dart';
 import 'package:remote_claude/features/diagnostics/diagnostics.dart';
 import 'package:remote_claude/features/files/files.dart';
+import 'package:remote_claude/features/mail/mail.dart';
 import 'package:remote_claude/features/decision/decision.dart';
 import 'package:remote_claude/features/workflow/workflow.dart';
 import 'package:remote_claude/features/workflow_flow/workflow_flow.dart';
@@ -266,6 +267,11 @@ GoRouter buildRouter(Ref ref) {
         path: rulesRoute,
         name: 'rules',
         builder: (BuildContext context, GoRouterState state) => const RulesPage(),
+      ),
+      GoRoute(
+        path: mailRoute,
+        name: 'mail',
+        builder: (BuildContext context, GoRouterState state) => const MailPage(),
       ),
       GoRoute(
         path: decisionsRoute,

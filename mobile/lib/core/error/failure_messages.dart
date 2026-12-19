@@ -170,6 +170,7 @@ String _groupedMessage(AppLocalizations l10n, Failure failure, AgentNames agents
     _diagnosticsMessage(l10n, failure) ??
     _usageMessage(l10n, failure) ??
     _filesMessage(l10n, failure) ??
+    _mailMessage(l10n, failure) ??
     l10n.commonErrorUnexpected;
 
 /// The words of a refusal about the engine itself — it did not answer, or cannot do what was asked —,
@@ -254,6 +255,14 @@ String? _filesMessage(AppLocalizations l10n, Failure failure) {
     _ => null,
   };
 }
+
+/// The words of a refusal of the test email, or `null` when [failure] is not one (plan 37, B-17).
+String? _mailMessage(AppLocalizations l10n, Failure failure) => switch (failure.messageKey) {
+  'mail.error.notConfigured' => l10n.mailErrorNotConfigured,
+  'mail.error.noAddress' => l10n.mailErrorNoAddress,
+  'mail.error.sendFailed' => l10n.mailErrorSendFailed(failure.params['outcome'] ?? ''),
+  _ => null,
+};
 
 /// [bytes] as a size in the catalogue's locale — or as it came, when it is not a number.
 String _size(AppLocalizations l10n, String? bytes) {

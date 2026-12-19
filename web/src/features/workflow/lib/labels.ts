@@ -45,6 +45,7 @@ export const REMEDIATION_KEYS: Readonly<Record<string, string>> = {
   grantRuleAndRetry: 'workflow.remediation.grantRuleAndRetry',
   takeOver: 'workflow.remediation.takeOver',
   editAndResume: 'workflow.remediation.editAndResume',
+  ignoreAndContinue: 'workflow.remediation.ignoreAndContinue',
 };
 
 /**
@@ -63,6 +64,7 @@ export const CONSEQUENCE_KEYS: Readonly<Record<string, string>> = {
   grantRuleAndRetry: 'workflow.consequence.grantRuleAndRetry',
   takeOver: 'workflow.consequence.takeOver',
   editAndResume: 'workflow.consequence.editAndResume',
+  ignoreAndContinue: 'workflow.consequence.ignoreAndContinue',
 };
 
 /**

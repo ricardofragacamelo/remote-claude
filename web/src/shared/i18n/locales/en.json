@@ -2690,7 +2690,9 @@
       "editor": "Editor",
       "search": "Search",
       "terminal": "Terminal",
-      "environment": "Environment variables"
+      "environment": "Environment variables",
+      "mail": "Email",
+      "webhooks": "Webhooks"
     },
     "sections": {
       "label": "Sections"
@@ -5488,7 +5490,7 @@
       "timeout": "This step took longer than its time limit.",
       "interrupted": "The backend restarted in the middle of this step.",
       "noCapacity": "There was no room for another session on this machine.",
-      "deliveryFailed": "The notice could not be delivered.",
+      "deliveryFailed": "What this step sends could not be delivered.",
       "definitionChanged": "This step cannot run in this installation as the workflow was written ({{action}}).",
       "verificationFailed": "The command of the project did not pass (exit code {{exitCode}}).",
       "noProgress": "The same failure came back, and trying again would learn nothing.",
@@ -5540,7 +5542,8 @@
       "bar": "Create and manage workflows",
       "delete": "Delete",
       "more": "More actions",
-      "rowMenu": "Actions of {{name}}"
+      "rowMenu": "Actions of {{name}}",
+      "schedule": "Schedule"
     },
     "state": {
       "active": "Active",
@@ -5700,7 +5703,8 @@
       "resumeFrom": "Resume from a step",
       "grantRuleAndRetry": "Allow and retry",
       "takeOver": "Take it over",
-      "editAndResume": "Edit the workflow and resume"
+      "editAndResume": "Edit the workflow and resume",
+      "ignoreAndContinue": "Ignore and continue"
     },
     "panel": {
       "appliedMobile": "Applied from the phone: {{action}}",
@@ -6005,7 +6009,8 @@
       "resumeFrom": "The run goes back to the step and batch you choose.",
       "grantRuleAndRetry": "A rule is granted, and the step runs again.",
       "takeOver": "The run waits, paused, while you work on the batch.",
-      "editAndResume": "The run goes on in a newer version of its workflow."
+      "editAndResume": "The run goes on in a newer version of its workflow.",
+      "ignoreAndContinue": "The step ends as skipped, nothing is sent, and the run goes on to the next step."
     },
     "remedy": {
       "description": "Answers the error of {{step}}.",
@@ -6179,6 +6184,44 @@
       "pending": "Deleting…",
       "list": "Workflows to delete",
       "refused": "{{name}} was not deleted: {{reason}}"
+    },
+    "schedule": {
+      "none": "No schedule",
+      "next": "Next: {{time}}",
+      "inZone": "{{time}} in {{zone}}",
+      "paused": "Nothing is scheduled while your workflows are paused.",
+      "last": "Last: {{time}}",
+      "neverFired": "Has not run on schedule yet",
+      "missed": "Missed: {{count}}",
+      "missedTitle": "Times that did not run",
+      "missedHelp": "A time that could not run is skipped, never caught up. The newest first; the 20 most recent are kept here, every one in the audit trail.",
+      "andMore": "and {{count}} more",
+      "zoneTip": "The time zone of the workflow is {{zone}}; the times are shown in yours.",
+      "close": "Close"
+    },
+    "missReason": {
+      "backendDown": "The server was off",
+      "concurrency": "A run was still going",
+      "paused": "Workflows were paused",
+      "rate": "The runs of the hour were used up",
+      "workspaceBusy": "Another run held the folder",
+      "unknown": "Another reason"
+    },
+    "delivery": {
+      "via": "{{channel}}: {{outcome}}",
+      "mail": "Email",
+      "webhook": "Webhook",
+      "channel": "Delivery"
+    },
+    "deliveryOutcome": {
+      "refused": "the server refused it",
+      "unreachable": "the server could not be reached",
+      "timeout": "no answer in time",
+      "status": "the server answered {{status}}",
+      "unknown": "whether it arrived is not known",
+      "refusedByPolicy": "refused before sending — the address, the mail settings or the allowlist changed",
+      "responseTooLarge": "the answer was larger than this installation accepts",
+      "other": "another failure ({{outcome}})"
     }
   },
   "workflowFlow": {
@@ -6844,7 +6887,9 @@
       "readsCustom": "A schedule written by hand.",
       "expression": "Cron expression",
       "customHelp": "Five parts, separated by spaces: minute, hour, day of the month, month and weekday — 0 9 * * 1-5 is 9:00 on weekdays; * is any.",
-      "parts": "minute · hour · day · month · weekday"
+      "parts": "minute · hour · day · month · weekday",
+      "next": "Next run: {{time}}",
+      "otherActive": "The active version runs on another schedule; this one counts once you activate it."
     },
     "zone": {
       "placeholder": "Empty — the server's time zone",
@@ -6877,6 +6922,23 @@
       "insert": "Insert a value",
       "insertHelp": "Puts a value of an earlier step or of an input where the cursor is — filled in when the run gets here.",
       "lines": "{{count}} lines"
+    },
+    "webhook": {
+      "placeholder": "https://… — an address inside one of your webhooks",
+      "inside": "Inside “{{label}}”",
+      "use": "Start from “{{label}}”",
+      "useTip": "{{origin}}{{prefix}} — the address has to start with this.",
+      "none": "No webhook is listed for you, so no address can be called. Whoever runs this machine adds one to the allowlist file.",
+      "loading": "Reading your webhooks…",
+      "see": "See the webhooks"
+    },
+    "recipient": {
+      "me": "Me — {{address}}",
+      "meUnknown": "Me — the address your identity provider verified",
+      "written": "{{address}} (written out)",
+      "other": "{{to}} — not your verified address",
+      "only": "A workflow mails you and nobody else.",
+      "see": "See the email settings"
     }
   },
   "workflowAction": {
@@ -8736,6 +8798,70 @@
       "notConfigured": "Mail is not set up on this server, so nothing can be sent. Whoever runs the server sets the mail server in Settings → Environment variables.",
       "noAddress": "The server has not seen your verified email address yet. Sign out and sign in again, then try once more.",
       "sendFailed": "The mail server did not take the mail ({{outcome}}). Check the mail server settings, then try again in a moment."
+    },
+    "help": {
+      "what": "A workflow step “Send an email” mails the owner of the workflow, and nobody else: the address is the one your identity provider verified, never one written in the workflow. The body is Markdown, sent as safe HTML with a plain-text copy.",
+      "states": "On: this server has a mail server. Off: it has none — the mail server is set in Environment variables, group “Email and webhooks”, by whoever runs the machine. Your address appears after a sign-in that carried a verified email.",
+      "notRecorded": "Every email sent and every test is written to the audit trail with a digest of the address, never the address itself. The password of the mail server stays in a file on the server."
+    },
+    "settings": {
+      "title": "Email",
+      "purpose": "Where the mail of your workflows goes, and a test to see it arrive.",
+      "loading": "Reading the mail settings…",
+      "stateLabel": "Mail on this server",
+      "stateTip": "Whether this server has a mail server to send through. Without one the backend still runs, and every workflow that sends mail is invalid.",
+      "on": "On",
+      "off": "Off",
+      "onHelp": "This server has a mail server: your workflows can mail you.",
+      "missingServer": "No mail server is set. Whoever runs this machine sets it in Environment variables, in the group “Email and webhooks”; until then, every workflow that sends mail is invalid.",
+      "openVariables": "Open “Email and webhooks”",
+      "addressLabel": "Your address",
+      "addressTip": "The address your identity provider verified for you, from your most recent sign-in.",
+      "onlyDestination": "It is the only possible destination: a workflow mails you and nobody else.",
+      "noAddress": "Not known yet",
+      "missingAddress": "The server has not seen a verified email address of yours. Sign out and sign in again; if it stays empty, your identity provider does not say your address is verified.",
+      "lastTestLabel": "Last test",
+      "lastTestTip": "When you last sent yourself a test email from this screen or from the app.",
+      "neverTested": "Never sent",
+      "testSend": "Send a test email",
+      "testSending": "Sending…",
+      "testWait": "Again in {{seconds}} s",
+      "testTip": "Sends one short email to your address, in the language on screen — one every 30 seconds.",
+      "testSent": "The server took the test email to {{address}}. It should arrive in a moment — look in the spam folder too.",
+      "testRateLimited": "One test every 30 seconds. Again in {{seconds}} s.",
+      "helpOpen": "Help",
+      "about": "About {{item}}",
+      "what": "What it is for"
+    }
+  },
+  "webhook": {
+    "help": {
+      "what": "A workflow step “Call a webhook” sends a POST or a PUT to an address inside one of these entries — the origin exactly, the path under its prefix. Any other address makes the workflow invalid.",
+      "states": "The list shows only the entries that name you. A redirect is followed only to another address of the list, and the fixed headers are not sent after one.",
+      "notRecorded": "Every call is written to the audit trail with the entry, the status and the size of the answer — never the body nor a header value."
+    },
+    "settings": {
+      "title": "Webhooks",
+      "purpose": "The addresses your workflows may call with the step “Call a webhook”.",
+      "source": "The list comes from the allowlist file of the installation: only whoever runs this machine changes it.",
+      "readOnly": "Read-only",
+      "readOnlyTip": "Changing a webhook is editing the webhooks: section of the allowlist file on the machine; the server reads it again on SIGHUP.",
+      "loading": "Reading the webhooks…",
+      "caption": "Webhooks you may call",
+      "count": "{{count}} webhooks",
+      "label": "Name",
+      "labelTip": "The name the installation gave the webhook.",
+      "origin": "Origin",
+      "originTip": "Scheme, host and port: an address of this webhook starts with exactly this.",
+      "pathPrefix": "Path prefix",
+      "pathPrefixTip": "The path of an address of this webhook has to be under this prefix.",
+      "headers": "Fixed headers",
+      "headersTip": "Headers the server adds to every call. Only their names are shown: the values, secrets included, never leave the server.",
+      "noHeaders": "None",
+      "empty": "No webhook for you",
+      "emptyHelp": "Whoever runs this machine lists webhooks in the webhooks: section of the allowlist file, naming who may use each one. Until one names you, a workflow cannot call any address.",
+      "about": "About {{item}}",
+      "what": "What it is for"
     }
   }
 }

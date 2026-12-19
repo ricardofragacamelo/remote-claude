@@ -43,10 +43,14 @@ export interface SettingsViewState {
 export function useSettingsView(
   view: SettingsView | undefined,
   textsOf: (setting: Setting) => SettingTexts,
+  opened?: string,
 ): SettingsViewState {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<SettingFilter>('all');
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  // A link may name a group to open at first — "Email and webhooks", from Settings › Email.
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(
+    () => new Set(opened === undefined ? [] : [opened]),
+  );
   const narrowed = query.trim() !== '' || filter !== 'all';
 
   const groups = useMemo(() => {

@@ -7,6 +7,7 @@ import { LoadStatus } from '@/shared/components/LoadStatus';
 import { Button } from '@/shared/components/ui/button';
 import { useEnvFile } from '../hooks/useEnvFile';
 import { useInstallationSettings } from '../hooks/useInstallationSettings';
+import { groupElementId, useLinkedGroup } from '../hooks/useLinkedGroup';
 import { useSettingsView } from '../hooks/useSettingsView';
 import { useSettingTexts } from '../hooks/useSettingTexts';
 import type { Setting } from '../types/installation-settings';
@@ -22,7 +23,11 @@ import { SettingsToolbar } from './SettingsToolbar';
  * from and when a change takes effect — changed here by an operator, read by everybody else —, and
  * the `.env` the configuration makes.
  */
-export function InstallationSettingsSection(): React.JSX.Element {
+export function InstallationSettingsSection({
+  group,
+}: {
+  readonly group?: string | undefined;
+}): React.JSX.Element {
   const { t } = useTranslation();
   const query = useInstallationSettings();
   const texts = useSettingTexts();
@@ -31,7 +36,8 @@ export function InstallationSettingsSection(): React.JSX.Element {
     (group: { readonly id: string; readonly engine: string | null }) => texts.group(group).name,
     [texts],
   );
-  const state = useSettingsView(query.data, textsOf);
+  useLinkedGroup(group, query.data !== undefined);
+  const state = useSettingsView(query.data, textsOf, group);
   const file = useEnvFile(query.data, textsOf, groupTitle);
   const [helpOpen, setHelpOpen] = useState(false);
   const shown = state.groups.reduce((sum, entry) => sum + entry.settings.length, 0);
@@ -95,16 +101,17 @@ export function InstallationSettingsSection(): React.JSX.Element {
           ) : (
             <div className="flex flex-col gap-2">
               {state.groups.map((entry) => (
-                <SettingGroupPanel
-                  key={entry.group.id}
-                  entry={entry}
-                  texts={texts.group(entry.group)}
-                  textsOf={textsOf}
-                  canEdit={query.data.canEdit}
-                  onToggle={() => {
-                    state.toggle(entry.group.id);
-                  }}
-                />
+                <div key={entry.group.id} id={groupElementId(entry.group.id)}>
+                  <SettingGroupPanel
+                    entry={entry}
+                    texts={texts.group(entry.group)}
+                    textsOf={textsOf}
+                    canEdit={query.data.canEdit}
+                    onToggle={() => {
+                      state.toggle(entry.group.id);
+                    }}
+                  />
+                </div>
               ))}
             </div>
           )}

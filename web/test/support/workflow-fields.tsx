@@ -101,6 +101,7 @@ export function aFieldContext(overrides: Partial<FieldContext> = {}): FieldConte
     defaultEngine: 'claude',
     agentName: (engine) => (engine === 'other' ? 'Other Agent' : 'Claude'),
     inheritedAt: () => null,
+    schedule: null,
     issuesAt: () => [],
     ...overrides,
   };

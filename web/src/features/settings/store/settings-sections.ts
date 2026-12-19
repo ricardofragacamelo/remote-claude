@@ -1,5 +1,6 @@
-import { FolderTree, Palette, Variable } from 'lucide-react';
+import { FolderTree, Mail, Palette, Variable, Webhook } from 'lucide-react';
 
+import { MailSection, WebhooksSection } from '@/features/delivery';
 import { InstallationSettingsSection } from '@/features/installation-settings';
 import { WorkspaceSettings } from '@/features/workspace';
 import { createRegistry } from '@/shared/lib/registry';
@@ -60,6 +61,30 @@ const DECLARED: readonly SettingsSectionEntry[] = [
       { id: 'allowlist', labelKey: 'workspace.allowlist.title' },
       { id: 'recent', labelKey: 'workspace.recent.title' },
     ],
+  },
+  {
+    // Where the mail of the workflows goes, and a test (plan 37, B-15): the server is set in the
+    // variables below, never in a second form (D-22).
+    id: 'mail',
+    position: 700,
+    labelKey: 'settings.section.mail',
+    icon: Mail,
+    component: MailSection,
+    options: [
+      { id: 'mailState', labelKey: 'mail.settings.stateLabel' },
+      { id: 'mailAddress', labelKey: 'mail.settings.addressLabel' },
+      { id: 'mailLastTest', labelKey: 'mail.settings.lastTestLabel' },
+      { id: 'mailTest', labelKey: 'mail.settings.testSend' },
+    ],
+  },
+  {
+    // The webhooks of the allowlist the person may call, read-only (plan 37, B-15, D-09).
+    id: 'webhooks',
+    position: 710,
+    labelKey: 'settings.section.webhooks',
+    icon: Webhook,
+    component: WebhooksSection,
+    options: [{ id: 'webhookList', labelKey: 'webhook.settings.caption' }],
   },
   {
     // The variables of the installation (ADR-033): read by everybody, changed by an operator.

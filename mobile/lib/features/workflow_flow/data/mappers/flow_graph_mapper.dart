@@ -4,18 +4,9 @@
 library;
 
 import 'package:remote_claude/core/network/contracts/protocol.g.dart' as wire;
+import 'package:remote_claude/core/network/wire_body.dart';
 import 'package:remote_claude/features/workflow_flow/domain/entities/flow_graph.dart';
 import 'package:remote_claude/features/workflow_flow/domain/entities/run_flow.dart';
-
-/// Reads [body] with [read], or `null` when it is not a map or not the shape [read] expects.
-T? _readBody<T>(Object? body, T Function(Map<String, Object?> json) read) {
-  final Map<String, Object?>? json = body is Map<String, Object?> ? body : null;
-  try {
-    return json == null ? null : read(json);
-  } on TypeError {
-    return null;
-  }
-}
 
 FlowNode _nodeOf(wire.WorkflowGraphNode node) => FlowNode(
   id: node.id,
@@ -58,7 +49,7 @@ FlowGraph flowGraphOf(wire.WorkflowGraph graph) => FlowGraph(
 );
 
 /// `GET /workflow-runs/:id/graph` as the run on its flow.
-RunFlow? runFlowFrom(Object? body) => _readBody(body, (Map<String, Object?> json) {
+RunFlow? runFlowFrom(Object? body) => readBody(body, (Map<String, Object?> json) {
   final wire.WorkflowRunGraph run = wire.WorkflowRunGraph.fromJson(json);
   return RunFlow(
     runId: run.runId,
@@ -101,7 +92,7 @@ RunFlow? runFlowFrom(Object? body) => _readBody(body, (Map<String, Object?> json
 /// active — and its graph, when it is the latest the body already carries (`null` otherwise, or
 /// when it has none).
 ({int version, bool latest, FlowGraph? graph})? versionToDrawFrom(Object? body) =>
-    _readBody(body, (Map<String, Object?> json) {
+    readBody(body, (Map<String, Object?> json) {
       final wire.WorkflowDetailPayload detail = wire.WorkflowDetailPayload.fromJson(json);
       final int latest = detail.latest.head.number;
       final int version = detail.active?.version ?? latest;
@@ -114,8 +105,7 @@ RunFlow? runFlowFrom(Object? body) => _readBody(body, (Map<String, Object?> json
     });
 
 /// The graph of `GET /workflows/:id/versions/:number` — `null` inside when it has none.
-({FlowGraph? graph})? versionGraphFrom(Object? body) =>
-    _readBody(body, (Map<String, Object?> json) {
-      final wire.WorkflowGraph? graph = wire.WorkflowVersion.fromJson(json).graph;
-      return (graph: graph == null ? null : flowGraphOf(graph));
-    });
+({FlowGraph? graph})? versionGraphFrom(Object? body) => readBody(body, (Map<String, Object?> json) {
+  final wire.WorkflowGraph? graph = wire.WorkflowVersion.fromJson(json).graph;
+  return (graph: graph == null ? null : flowGraphOf(graph));
+});

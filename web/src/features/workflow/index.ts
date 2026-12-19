@@ -34,3 +34,4 @@ export { WorkflowFolder } from './components/FolderFields';
 export { useWorkflowFeed } from './hooks/useWorkflowFeed';
 export { placeOfSearch, readRunSearch, searchOfPlace } from './lib/run-search';
 export type { RunSearch } from './lib/run-search';
+export { ScheduleNext } from './components/WorkflowScheduleView';

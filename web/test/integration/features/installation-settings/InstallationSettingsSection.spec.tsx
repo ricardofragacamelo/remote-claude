@@ -218,6 +218,21 @@ describe('the "Environment variables" section — ADR-033', () => {
   });
 
   describe('the groups as accordions — S-84, S-139, S-140', () => {
+    it('opens the group a link names, and brings it into view — plan 37, B-15', async () => {
+      fakeInstallationSettingsApi(theView());
+      const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+      render(<InstallationSettingsSection group="sessions" />);
+
+      expect(
+        await screen.findByRole('button', { name: (name) => name.startsWith(titleOf('sessions')) }),
+      ).toHaveAttribute('aria-expanded', 'true');
+      expect(group('workflows')).toHaveAttribute('aria-expanded', 'false');
+      await waitFor(() => {
+        expect(scroll).toHaveBeenCalledTimes(1);
+      });
+      expect(scroll.mock.contexts[0]).toBe(document.getElementById('settings-group-sessions'));
+    });
+
     it('shows each group closed, with its title, its count, how many changed and what it is for — S-84', async () => {
       fakeInstallationSettingsApi(theView());
       await mountSection();

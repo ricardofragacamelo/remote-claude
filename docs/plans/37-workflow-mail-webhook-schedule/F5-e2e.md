@@ -18,6 +18,28 @@ execução disparada tem `trigger.on: schedule` e `trigger.data.firedAt` = o `ne
 o mesmo `next_fire_at` gravado de novo não dispara de novo (a chave `schedule:<workflow>:<horário>`)
 — grave outro instante ([D-45](decisions.md#f3--agendamento), [D-46](decisions.md#f3--agendamento)).
 
+**Desde a F4 (2026-12-18):** as telas e o que o e2e pega nelas ([D-52…D-59](decisions.md#f4--clientes)).
+**Web** — `/settings/mail` e `/settings/webhooks` (já no `page-never-scrolls.json`): o estado
+"Ligado"/"Desligado", o endereço, "Último teste", o botão **Enviar email de teste** (`role=button`,
+nome `mail.settings.testSend`; depois `mail.settings.testWait` com `{seconds}`), o retorno em
+`role=status` (`mail.settings.testSent`) ou `role=alert`; o link `mail.settings.openVariables` leva a
+`/settings/environment?group=emailAndWebhooks`. Webhooks: a lista `role=list` com o nome
+`webhook.settings.caption`, cada entrada `data-testid="webhook-entry"`. Lista de workflows: a coluna
+`workflow.list.schedule` (aparece com a lista larga, `@3xl`), a próxima `data-testid="schedule-next"`,
+o botão "Perdidos: N" (`workflow.schedule.missed`) abre um diálogo `workflow.schedule.missedTitle`.
+Editor: o campo `url` de um `webhook.call` é um `combobox` com os botões `workflowEditor.webhook.use`;
+o `to` de um `email.send` é um `combobox` "Eu — {endereço}"; o cron do gatilho mostra
+`data-testid="schedule-next"` ("Próxima execução: …") com o workflow ativo. Painel da execução, aba
+Erros: `data-testid="delivery-failure"` ("{canal}: {resultado}") e os botões
+`workflow.remediation.retry` e `workflow.remediation.ignoreAndContinue`. **App** — a tela `/mail`
+(menu lateral das Pastas, "Email e webhooks"): `ValueKey('mail-state')`, `'mail-address'`,
+`'mail-last-test'`, `'mail-test-send'`, `'mail-test-result'`, `'webhooks-read-only'`,
+`'webhooks-list'`, `'webhook-<i>'`; a lista de workflows: `'workflow-schedule-next-<id>'`,
+`'workflow-schedule-missed-<id>'`; o detalhe (tocar no nome): `'workflow-schedule'`,
+`'workflow-missed-list'`, `'workflow-miss-<i>'`; o painel da execução: `'run-delivery-<seq>'`,
+`'remedy-retry'`, `'remedy-ignoreAndContinue'`. O app mostra os horários no fuso do aparelho
+([D-59](decisions.md#f4--clientes)).
+
 ---
 
 ## Tarefas

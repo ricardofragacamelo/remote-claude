@@ -11,7 +11,9 @@ import 'package:remote_claude/core/widgets/failure_line.dart';
 import 'package:remote_claude/core/widgets/loading_view.dart';
 import 'package:remote_claude/core/widgets/note_line.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_item.dart';
+import 'package:remote_claude/features/workflow/domain/entities/workflow_schedule.dart';
 import 'package:remote_claude/features/workflow/presentation/providers/workflow_list_controller.dart';
+import 'package:remote_claude/features/workflow/presentation/widgets/workflow_schedule_view.dart';
 import 'package:remote_claude/features/workflow/presentation/workflow_words.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
 
@@ -60,6 +62,11 @@ class WorkflowSheet extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AsyncValue<WorkflowDetail> detail = ref.watch(workflowDetailProvider(workflow.id));
     final Object? failure = detail.error;
+    // The server's, once read; the row's until then (plan 37, B-17).
+    final WorkflowSchedule? schedule = switch (detail.value) {
+      final WorkflowDetail loaded? => loaded.schedule,
+      null => workflow.schedule,
+    };
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(Tokens.spaceMd),
@@ -70,6 +77,7 @@ class WorkflowSheet extends ConsumerWidget {
         children: <Widget>[
           Text(workflow.name, style: Theme.of(context).textTheme.titleLarge),
           NoteLine(workflowStateText(l10n, workflow)),
+          if (schedule != null) ScheduleSection(schedule: schedule),
           if (failure != null)
             FailureLine(failure: asFailure(failure))
           else if (detail.value case final WorkflowDetail loaded?)

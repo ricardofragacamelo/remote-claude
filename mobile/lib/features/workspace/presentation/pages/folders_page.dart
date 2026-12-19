@@ -22,6 +22,7 @@ import 'package:remote_claude/features/decision/decision.dart';
 import 'package:remote_claude/features/diagnostics/diagnostics.dart';
 import 'package:remote_claude/features/auth/auth.dart';
 import 'package:remote_claude/features/device/device.dart';
+import 'package:remote_claude/features/mail/mail.dart';
 import 'package:remote_claude/features/session/session.dart';
 import 'package:remote_claude/features/workflow/workflow.dart';
 import 'package:remote_claude/features/workspace/domain/entities/folder.dart';
@@ -59,6 +60,8 @@ class FoldersPage extends StatelessWidget {
             label: l10n.rulesOpen,
             onTap: () => unawaited(context.push(rulesRoute)),
           ),
+          // The email of the person and the webhooks they may call (plan 37, B-17).
+          const MailMenuItem(),
           SideMenuItem(
             icon: const Icon(Icons.dns_outlined),
             label: l10n.connectionTitle,

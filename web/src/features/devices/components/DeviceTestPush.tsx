@@ -1,14 +1,22 @@
 import { BellRing } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 
 import { LearnMore } from '@/shared/components/LearnMore';
 import { Button } from '@/shared/components/ui/button';
-import { useClock } from '@/shared/hooks/useClock';
+import { useCooldown } from '@/shared/hooks/useCooldown';
+import { cooldownLabel } from '@/shared/lib/cooldown';
+import type { CooldownKeys } from '@/shared/lib/cooldown';
 import type { TestPushState } from '../hooks/useTestPush';
 import { DEVICE_HELP } from '../lib/device-help';
 import { outcomeKeys } from '../lib/test-push-outcome';
 import type { TestPushOutcome } from '../lib/test-push-outcome';
+
+/** What the button says. */
+const LABELS: CooldownKeys = {
+  sending: 'devices.test.sending',
+  wait: 'devices.test.wait',
+  ready: 'devices.test.send',
+};
 
 export interface DeviceTestPushProps {
   readonly state: TestPushState;
@@ -22,10 +30,7 @@ export interface DeviceTestPushProps {
  */
 export function DeviceTestPush({ state, onSend }: DeviceTestPushProps): React.JSX.Element {
   const { t } = useTranslation();
-  const now = useClock(state.readyAt !== null);
-  // The clock was read before the answer came: capped, it never says more than the server asked.
-  const wait =
-    state.readyAt === null ? 0 : Math.min(state.wait, Math.ceil((state.readyAt - now) / 1_000));
+  const wait = useCooldown(state.readyAt, state.wait);
 
   return (
     <div className="flex flex-col gap-2">
@@ -36,20 +41,11 @@ export function DeviceTestPush({ state, onSend }: DeviceTestPushProps): React.JS
         onClick={onSend}
       >
         <BellRing className="size-4" aria-hidden />
-        {labelOf(state.sending, wait, t)}
+        {cooldownLabel(t, LABELS, state.sending, wait)}
       </Button>
       {state.outcome !== null && <Outcome outcome={state.outcome} />}
     </div>
   );
-}
-
-/** What the button says: sending, how long to wait, or what it does. */
-function labelOf(sending: boolean, wait: number, t: TFunction): string {
-  if (sending) {
-    return t('devices.test.sending');
-  }
-
-  return wait > 0 ? t('devices.test.wait', { seconds: wait }) : t('devices.test.send');
 }
 
 /** How the last test ended: a delivery is a status; anything else an alert, with "learn more". */

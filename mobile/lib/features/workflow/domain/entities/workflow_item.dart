@@ -5,6 +5,7 @@
 library;
 
 import 'package:equatable/equatable.dart';
+import 'package:remote_claude/features/workflow/domain/entities/workflow_schedule.dart';
 
 /// What a workflow is now — the word of its row (S-210).
 enum WorkflowState {
@@ -44,6 +45,7 @@ class WorkflowItem extends Equatable {
     this.activeVersion,
     this.lastRun,
     this.conflictsWith = const <String>[],
+    this.schedule,
   });
 
   final String id;
@@ -60,6 +62,9 @@ class WorkflowItem extends Equatable {
   /// The names of the workflows that wanted the same request as this one, last time — none answered
   /// it, the person did (plan 35, D-11).
   final List<String> conflictsWith;
+
+  /// When its active version fires, for a schedule trigger — `null` for any other (plan 37, B-17).
+  final WorkflowSchedule? schedule;
 
   /// What it is now — the same reading as the web's (S-188, S-210).
   WorkflowState get state {
@@ -79,6 +84,7 @@ class WorkflowItem extends Equatable {
     valid,
     lastRun,
     conflictsWith,
+    schedule,
   ];
 }
 
@@ -123,12 +129,16 @@ class WorkflowDetail extends Equatable {
     required this.latestValid,
     this.active,
     this.lastActivation,
+    this.schedule,
   });
 
   final String id;
   final String name;
   final int latestVersion;
   final bool latestValid;
+
+  /// When its active version fires, for a schedule trigger — `null` for any other (plan 37, B-17).
+  final WorkflowSchedule? schedule;
 
   /// The version that runs now, or `null`.
   final WorkflowActivation? active;
@@ -154,6 +164,7 @@ class WorkflowDetail extends Equatable {
     latestValid,
     active,
     lastActivation,
+    schedule,
   ];
 }
 

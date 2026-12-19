@@ -161,6 +161,17 @@ import_lint:
       from: "package:remote_claude/features/workflow_flow/**"
       except: []
 
+    # The email screen (plan 37, F4) is reached from the side menu of the folders, through its
+    # barrel; and it knows nothing of the folders.
+    no_cross_feature_internals_mail_from_workspace:
+      target: "package:remote_claude/features/workspace/**"
+      from: "package:remote_claude/features/mail/**"
+      except: ["package:remote_claude/features/mail/mail.dart"]
+    mail_never_imports_workspace:
+      target: "package:remote_claude/features/mail/**"
+      from: "package:remote_claude/features/workspace/**"
+      except: []
+
     # The arrow points at `core/`, always. `core/` knowing a feature is a cycle waiting to be
     # written.
     core_cannot_import_features:

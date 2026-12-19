@@ -50,7 +50,9 @@
         "model",
         "effort",
         "cron",
-        "timezone"
+        "timezone",
+        "webhook",
+        "recipient"
       ],
       "description": "The control the form draws."
     },

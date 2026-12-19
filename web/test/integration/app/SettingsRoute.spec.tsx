@@ -71,6 +71,20 @@ describe('the app’s Settings — plan 06, B-31', () => {
     expect(await heading('settings.section.workspaces')).toBeVisible();
   });
 
+  it('lists Email and Webhooks, and hands the section the group of the address — plan 37, B-15', async () => {
+    fakeInstallationSettingsApi(theView());
+    mountApp('/settings/environment?group=sessions');
+
+    expect(await heading('settings.section.environment')).toBeVisible();
+    expect(screen.getByRole('button', { name: t('settings.section.mail') })).toBeVisible();
+    expect(screen.getByRole('button', { name: t('settings.section.webhooks') })).toBeVisible();
+    await waitFor(() => {
+      expect(
+        document.getElementById('settings-group-sessions')?.querySelector('[aria-expanded]'),
+      ).toHaveAttribute('aria-expanded', 'true');
+    });
+  });
+
   it('lands a section it does not have on the first one, without an error — S-142', async () => {
     const mounted = mountApp('/settings/printing');
 

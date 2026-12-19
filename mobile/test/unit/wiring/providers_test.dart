@@ -52,6 +52,12 @@ import 'package:remote_claude/features/auth/domain/usecases/sign_in.dart';
 import 'package:remote_claude/features/auth/domain/usecases/sign_out.dart';
 import 'package:remote_claude/features/device/data/datasources/device_api_data_source.dart';
 import 'package:remote_claude/features/audit/audit_providers.dart';
+import 'package:remote_claude/features/mail/data/datasources/mail_api_data_source.dart';
+import 'package:remote_claude/features/mail/domain/repositories/mail_repository.dart';
+import 'package:remote_claude/features/mail/domain/usecases/list_webhooks.dart';
+import 'package:remote_claude/features/mail/domain/usecases/read_mail_status.dart';
+import 'package:remote_claude/features/mail/domain/usecases/send_test_mail.dart';
+import 'package:remote_claude/features/mail/mail_providers.dart';
 import 'package:remote_claude/features/decision/data/datasources/decision_api_data_source.dart';
 import 'package:remote_claude/features/decision/data/datasources/decision_ws_data_source.dart';
 import 'package:remote_claude/features/decision/decision_providers.dart';
@@ -212,6 +218,14 @@ void main() {
     expect(container.read(devicePlatformProvider), isNotEmpty);
   });
 
+  test('the mail feature assembles end to end — plan 37, B-17', () {
+    expect(container.read(mailApiDataSourceProvider), isA<MailApiDataSource>());
+    expect(container.read(mailRepositoryProvider), isA<MailRepository>());
+    expect(container.read(readMailStatusProvider), isA<ReadMailStatus>());
+    expect(container.read(sendTestMailProvider), isA<SendTestMail>());
+    expect(container.read(listWebhooksProvider), isA<ListWebhooks>());
+  });
+
   test('the audit feature assembles end to end', () {
     expect(container.read(auditApiDataSourceProvider), isA<AuditApiDataSource>());
     expect(container.read(auditRepositoryProvider), isA<AuditRepository>());
@@ -355,6 +369,7 @@ void main() {
       logsRoute,
       agentRoute,
       rulesRoute,
+      mailRoute,
       decisionsRoute,
       workflowsRoute,
       auditTrailRoute,

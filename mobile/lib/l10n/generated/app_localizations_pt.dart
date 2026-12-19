@@ -4793,7 +4793,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get workflowRunErrorNoCapacity => 'Não havia vaga para mais uma sessão nesta máquina.';
 
   @override
-  String get workflowRunErrorDeliveryFailed => 'O aviso não pôde ser entregue.';
+  String get workflowRunErrorDeliveryFailed => 'O que este passo envia não pôde ser entregue.';
 
   @override
   String workflowRunErrorDefinitionChanged(String action) {
@@ -5120,6 +5120,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get workflowConsequenceEditAndResume =>
       'A execução segue numa versão mais nova do workflow.';
+
+  @override
+  String get workflowConsequenceIgnoreAndContinue =>
+      'O passo termina como pulado, nada é enviado, e a execução segue para o próximo passo.';
 
   @override
   String get workflowDecisionAuthorizeDuringRun => 'Permitir durante esta execução';
@@ -5741,4 +5745,303 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get openOnWebFailed => 'Nenhum app deste telefone abre este endereço.';
+
+  @override
+  String get workflowScheduleHeading => 'Agenda';
+
+  @override
+  String workflowScheduleNext(String time) {
+    return 'Próxima: $time';
+  }
+
+  @override
+  String get workflowSchedulePaused => 'Nada é agendado enquanto os seus workflows estão pausados.';
+
+  @override
+  String workflowScheduleLast(String time) {
+    return 'Última: $time';
+  }
+
+  @override
+  String get workflowScheduleNeverFired => 'Ainda não rodou pela agenda';
+
+  @override
+  String workflowScheduleMissed(int count) {
+    return 'Perdidos: $count';
+  }
+
+  @override
+  String get workflowScheduleMissedTitle => 'Horários que não rodaram';
+
+  @override
+  String get workflowScheduleMissedHelp =>
+      'Um horário que não pôde rodar é pulado, nunca recuperado. Os mais novos primeiro; os 20 mais recentes ficam aqui, todos na trilha de auditoria.';
+
+  @override
+  String workflowScheduleAndMore(int count) {
+    return 'e mais $count';
+  }
+
+  @override
+  String workflowScheduleZoneTip(String zone) {
+    return 'O fuso do workflow é $zone; os horários aparecem no seu.';
+  }
+
+  @override
+  String get workflowMissReasonBackendDown => 'O servidor estava desligado';
+
+  @override
+  String get workflowMissReasonConcurrency => 'Uma execução ainda estava em curso';
+
+  @override
+  String get workflowMissReasonPaused => 'Os workflows estavam pausados';
+
+  @override
+  String get workflowMissReasonRate => 'As execuções da hora acabaram';
+
+  @override
+  String get workflowMissReasonWorkspaceBusy => 'Outra execução segurava a pasta';
+
+  @override
+  String get workflowMissReasonUnknown => 'Outro motivo';
+
+  @override
+  String get workflowRemediationIgnoreAndContinue => 'Ignorar e continuar';
+
+  @override
+  String workflowDeliveryVia(String channel, String outcome) {
+    return '$channel: $outcome';
+  }
+
+  @override
+  String get workflowDeliveryMail => 'Email';
+
+  @override
+  String get workflowDeliveryWebhook => 'Webhook';
+
+  @override
+  String get workflowDeliveryChannel => 'Entrega';
+
+  @override
+  String get workflowDeliveryOutcomeRefused => 'o servidor recusou';
+
+  @override
+  String get workflowDeliveryOutcomeUnreachable => 'o servidor não pôde ser alcançado';
+
+  @override
+  String get workflowDeliveryOutcomeTimeout => 'sem resposta a tempo';
+
+  @override
+  String workflowDeliveryOutcomeStatus(String status) {
+    return 'o servidor respondeu $status';
+  }
+
+  @override
+  String get workflowDeliveryOutcomeUnknown => 'não se sabe se chegou';
+
+  @override
+  String get workflowDeliveryOutcomeRefusedByPolicy =>
+      'recusado antes de enviar — o endereço, a configuração de email ou a allowlist mudou';
+
+  @override
+  String get workflowDeliveryOutcomeResponseTooLarge =>
+      'a resposta passou do tamanho que esta instalação aceita';
+
+  @override
+  String workflowDeliveryOutcomeOther(String outcome) {
+    return 'outra falha ($outcome)';
+  }
+
+  @override
+  String get mailErrorNotConfigured =>
+      'O email não está configurado neste servidor, então nada pode ser enviado. Quem administra o servidor define o servidor de email em Configurações → Variáveis de ambiente.';
+
+  @override
+  String get mailErrorNoAddress =>
+      'O servidor ainda não viu o seu endereço de email verificado. Saia e entre de novo, depois tente outra vez.';
+
+  @override
+  String mailErrorSendFailed(String outcome) {
+    return 'O servidor de email não aceitou o email ($outcome). Confira a configuração do servidor de email e tente de novo daqui a pouco.';
+  }
+
+  @override
+  String get mailSettingsTitle => 'Email';
+
+  @override
+  String get mailSettingsPurpose =>
+      'Para onde vão os emails dos seus workflows, e um teste para vê-los chegar.';
+
+  @override
+  String get mailSettingsLoading => 'Lendo a configuração de email…';
+
+  @override
+  String get mailSettingsStateLabel => 'Email neste servidor';
+
+  @override
+  String get mailSettingsStateTip =>
+      'Se este servidor tem um servidor de email por onde enviar. Sem ele o backend roda, e todo workflow que manda email fica inválido.';
+
+  @override
+  String get mailSettingsOn => 'Ligado';
+
+  @override
+  String get mailSettingsOff => 'Desligado';
+
+  @override
+  String get mailSettingsOnHelp =>
+      'Este servidor tem um servidor de email: seus workflows podem mandar email para você.';
+
+  @override
+  String get mailSettingsMissingServer =>
+      'Nenhum servidor de email está configurado. Quem cuida desta máquina o configura em Variáveis de ambiente, no grupo “Email e webhooks”; até lá, todo workflow que manda email fica inválido.';
+
+  @override
+  String get mailSettingsAddressLabel => 'Seu endereço';
+
+  @override
+  String get mailSettingsAddressTip =>
+      'O endereço que o seu provedor de identidade verificou para você, do seu login mais recente.';
+
+  @override
+  String get mailSettingsOnlyDestination =>
+      'É o único destino possível: um workflow manda email para você e para mais ninguém.';
+
+  @override
+  String get mailSettingsNoAddress => 'Ainda não conhecido';
+
+  @override
+  String get mailSettingsMissingAddress =>
+      'O servidor ainda não viu um endereço de email verificado seu. Saia e entre de novo; se continuar vazio, o seu provedor de identidade não diz que o seu endereço é verificado.';
+
+  @override
+  String get mailSettingsLastTestLabel => 'Último teste';
+
+  @override
+  String get mailSettingsLastTestTip =>
+      'Quando você mandou para si mesmo o último email de teste, desta tela ou do app.';
+
+  @override
+  String get mailSettingsNeverTested => 'Nunca enviado';
+
+  @override
+  String get mailSettingsTestSend => 'Enviar email de teste';
+
+  @override
+  String get mailSettingsTestSending => 'Enviando…';
+
+  @override
+  String mailSettingsTestWait(String seconds) {
+    return 'De novo em $seconds s';
+  }
+
+  @override
+  String get mailSettingsTestTip =>
+      'Manda um email curto para o seu endereço, no idioma da tela — um a cada 30 segundos.';
+
+  @override
+  String mailSettingsTestSent(String address) {
+    return 'O servidor aceitou o email de teste para $address. Ele deve chegar em instantes — olhe também a caixa de spam.';
+  }
+
+  @override
+  String mailSettingsTestRateLimited(String seconds) {
+    return 'Um teste a cada 30 segundos. De novo em $seconds s.';
+  }
+
+  @override
+  String get mailSettingsHelpWhat =>
+      'Um passo de workflow “Enviar um email” manda email para o dono do workflow, e para mais ninguém: o endereço é o que o seu provedor de identidade verificou, nunca um escrito no workflow. O corpo é Markdown, enviado como HTML seguro com uma cópia em texto puro.';
+
+  @override
+  String get mailSettingsHelpStates =>
+      'Ligado: este servidor tem um servidor de email. Desligado: não tem — o servidor de email se configura em Variáveis de ambiente, grupo “Email e webhooks”, por quem cuida da máquina. O seu endereço aparece depois de um login que trouxe um email verificado.';
+
+  @override
+  String get mailSettingsHelpNotRecorded =>
+      'Todo email enviado e todo teste vão para a trilha de auditoria com um resumo do endereço, nunca o endereço. A senha do servidor de email fica num arquivo no servidor.';
+
+  @override
+  String get mailSettingsHelpOpen => 'Ajuda';
+
+  @override
+  String get webhookSettingsTitle => 'Webhooks';
+
+  @override
+  String get webhookSettingsPurpose =>
+      'Os endereços que os seus workflows podem chamar com o passo “Chamar um webhook”.';
+
+  @override
+  String get webhookSettingsSource =>
+      'A lista vem do arquivo de allowlist da instalação: só quem cuida desta máquina a muda.';
+
+  @override
+  String get webhookSettingsReadOnly => 'Somente leitura';
+
+  @override
+  String get webhookSettingsReadOnlyTip =>
+      'Mudar um webhook é editar a seção webhooks: do arquivo de allowlist na máquina; o servidor o relê no SIGHUP.';
+
+  @override
+  String get webhookSettingsLoading => 'Lendo os webhooks…';
+
+  @override
+  String get webhookSettingsCaption => 'Webhooks que você pode chamar';
+
+  @override
+  String webhookSettingsCount(int count) {
+    return '$count webhooks';
+  }
+
+  @override
+  String get webhookSettingsLabel => 'Nome';
+
+  @override
+  String get webhookSettingsLabelTip => 'O nome que a instalação deu ao webhook.';
+
+  @override
+  String get webhookSettingsOrigin => 'Origem';
+
+  @override
+  String get webhookSettingsOriginTip =>
+      'Esquema, host e porta: um endereço deste webhook começa exatamente com isto.';
+
+  @override
+  String get webhookSettingsPathPrefix => 'Prefixo do caminho';
+
+  @override
+  String get webhookSettingsPathPrefixTip =>
+      'O caminho de um endereço deste webhook tem de estar sob este prefixo.';
+
+  @override
+  String get webhookSettingsHeaders => 'Cabeçalhos fixos';
+
+  @override
+  String get webhookSettingsHeadersTip =>
+      'Cabeçalhos que o servidor acrescenta a toda chamada. Só os nomes aparecem: os valores, segredos inclusive, nunca saem do servidor.';
+
+  @override
+  String get webhookSettingsNoHeaders => 'Nenhum';
+
+  @override
+  String get webhookSettingsEmpty => 'Nenhum webhook para você';
+
+  @override
+  String get webhookSettingsEmptyHelp =>
+      'Quem cuida desta máquina lista os webhooks na seção webhooks: do arquivo de allowlist, dizendo quem pode usar cada um. Enquanto nenhum citar você, um workflow não pode chamar endereço algum.';
+
+  @override
+  String get webhookSettingsHelpWhat =>
+      'Um passo de workflow “Chamar um webhook” manda um POST ou um PUT para um endereço dentro de uma destas entradas — a origem exata, o caminho sob o prefixo. Qualquer outro endereço deixa o workflow inválido.';
+
+  @override
+  String get webhookSettingsHelpStates =>
+      'A lista mostra só as entradas que citam você. Um redirecionamento só é seguido para outro endereço da lista, e os cabeçalhos fixos não vão depois dele.';
+
+  @override
+  String get webhookSettingsHelpNotRecorded =>
+      'Toda chamada vai para a trilha de auditoria com a entrada, o status e o tamanho da resposta — nunca o corpo nem o valor de um cabeçalho.';
+
+  @override
+  String get mailScreenTitle => 'Email e webhooks';
 }

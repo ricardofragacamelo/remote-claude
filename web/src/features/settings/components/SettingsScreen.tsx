@@ -11,6 +11,9 @@ export interface SettingsScreenProps {
   /** The section of the address — one the route already knows. */
   readonly section: string;
 
+  /** The group of the section a link named (`?group=`), handed to the section. */
+  readonly group?: string | undefined;
+
   /** Goes to another section. The route's to perform: the feature never learns the router exists. */
   onSection(id: string): void;
 }
@@ -22,7 +25,11 @@ export interface SettingsScreenProps {
  * The sections are a registry: what nobody registered is not here, and a section another plan
  * registers is listed and searched with no change to this screen (S-146).
  */
-export function SettingsScreen({ section, onSection }: SettingsScreenProps): React.JSX.Element {
+export function SettingsScreen({
+  section,
+  group,
+  onSection,
+}: SettingsScreenProps): React.JSX.Element {
   const { t } = useTranslation();
   const sections = useSettingsSections();
   const search = useSettingsSearch(sections);
@@ -81,7 +88,7 @@ export function SettingsScreen({ section, onSection }: SettingsScreenProps): Rea
               <h2 id="settings-section-heading" className="text-ui font-ui-strong">
                 {t(active.labelKey)}
               </h2>
-              <active.component />
+              <active.component group={group} />
             </section>
           )
         )}

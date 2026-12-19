@@ -32,7 +32,7 @@ tela do workflow (web e app — o app não tem nenhum texto de agendamento ainda
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-15 — Web: Configurações → Email e Webhooks 🔲
+### B-15 — Web: Configurações → Email e Webhooks ✅
 
 Em `web/src/features/settings/`, pelo caminho Component → Hook → Service → api
 ([web/01](../../architecture/web/01-architecture.md)):
@@ -53,7 +53,7 @@ Em `web/src/features/settings/`, pelo caminho Component → Hook → Service →
 
 Testes de componente e de hook; axe na seção.
 
-### B-16 — Web: o horário e a entrega na tela do workflow 🔲
+### B-16 — Web: o horário e a entrega na tela do workflow ✅
 
 Em `web/src/features/workflow/` (a estrutura do [plano 32](../32-workflow-engine/README.md)):
 
@@ -76,7 +76,7 @@ Em `web/src/features/workflow/` (a estrutura do [plano 32](../32-workflow-engine
 
 Testes de componente; e2e na F5.
 
-### B-17 — App 🔲
+### B-17 — App ✅
 
 Em `mobile/lib/features/workflow/` e nas Configurações do app:
 

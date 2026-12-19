@@ -14,9 +14,11 @@ import 'package:remote_claude/core/widgets/loaded_view.dart';
 import 'package:remote_claude/core/widgets/message_strip.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_item.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_run.dart';
+import 'package:remote_claude/features/workflow/domain/entities/workflow_schedule.dart';
 import 'package:remote_claude/features/workflow/presentation/providers/workflow_list_controller.dart';
 import 'package:remote_claude/features/workflow/presentation/providers/workflow_run_controller.dart';
 import 'package:remote_claude/features/workflow/presentation/widgets/ask_first.dart';
+import 'package:remote_claude/features/workflow/presentation/widgets/workflow_schedule_view.dart';
 import 'package:remote_claude/features/workflow/presentation/widgets/workflow_screen.dart';
 import 'package:remote_claude/features/workflow/presentation/widgets/workflow_sheet.dart';
 import 'package:remote_claude/features/workflow/presentation/workflow_words.dart';
@@ -174,7 +176,8 @@ class _Switch extends ConsumerWidget {
   }
 }
 
-/// One workflow: its name, its state and its last run.
+/// One workflow: its name, its state, its last run and — for a schedule — its next time and newest
+/// miss (plan 37, S-100).
 class _WorkflowTile extends StatelessWidget {
   const _WorkflowTile({required this.workflow, required this.onTap});
 
@@ -185,6 +188,7 @@ class _WorkflowTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final WorkflowLastRun? last = workflow.lastRun;
+    final WorkflowSchedule? schedule = workflow.schedule;
 
     return ListTile(
       leading: Icon(
@@ -200,6 +204,7 @@ class _WorkflowTile extends StatelessWidget {
                 ? l10n.workflowsNeverRan
                 : l10n.workflowsLastRun(runStatusText(l10n, runStatusNamed(last.status))),
           ),
+          if (schedule != null) ScheduleLines(workflowId: workflow.id, schedule: schedule),
           // Read only on the phone: the trigger is narrowed on the web (plan 35, B-24).
           if (workflow.conflictsWith.isNotEmpty)
             Text(

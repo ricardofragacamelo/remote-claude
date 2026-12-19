@@ -10,8 +10,8 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F3 concluída em 2026-12-18 (`pnpm verify` verde no ciclo 4); a próxima é a F4 — Clientes
-**Última atualização:** 2026-12-18
+**Fase corrente:** F4 concluída em 2026-12-18 (`pnpm verify` verde no ciclo 3); a próxima é a F5 — E2E
+**Última atualização:** 2026-12-19
 **Bloqueios:** nenhum. Dependia do [plano 32](../32-workflow-engine/README.md) e do
 [plano 33](../33-workflow-run-exchange/README.md), os dois concluídos; as decisões em aberto foram
 respondidas pelo usuário em 2026-12-18 — ver [decisions.md](decisions.md).
@@ -21,7 +21,7 @@ F0 ████████████████████ 100%   ✅ concl
 F1 ████████████████████ 100%   ✅ concluída
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
-F4 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F4 ████████████████████ 100%   ✅ concluída
 F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
 ```
 
@@ -37,9 +37,9 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F1](F1-mail.md) | B-04…B-07 | 4/4 | ✅ |
 | [F2](F2-webhook.md) | B-08…B-10 | 3/3 | ✅ |
 | [F3](F3-schedule.md) | B-11…B-14 | 4/4 | ✅ |
-| [F4](F4-clients.md) | B-15…B-17 | 0/3 | 🔲 |
+| [F4](F4-clients.md) | B-15…B-17 | 3/3 | ✅ |
 | [F5](F5-e2e.md) | B-18…B-20 | 0/3 | 🔲 |
-| **Total** | **B-01…B-20** | **14/20** | 🔄 |
+| **Total** | **B-01…B-20** | **17/20** | 🔄 |
 
 ---
 
@@ -47,7 +47,7 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 127 | 24 | 0 | 103 | 0 |
+| [Matriz](scenarios.md) | 127 | 12 | 0 | 115 | 0 |
 
 ---
 
@@ -58,7 +58,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 49 | 0 | 0 | 49 | 0 |
+| [Decisões](decisions.md) | 58 | 0 | 0 | 58 | 0 |
 
 ---
 
@@ -76,6 +76,9 @@ Um registro por **ciclo**, conforme o
 | 2 | 2026-12-18 | F3 | 7 · cobertura | a spec da migration `0041` lista toda tabela `workflow%`, e passou a ver `workflow_schedules` | a tabela entrou na lista da spec | ✗ reiniciado do portão 1 |
 | 3 | 2026-12-18 | F3 | 7 · cobertura | S-84/S-85 da integração nova contava todas as linhas da central, e um `notify` de uma execução do teste anterior chegou depois do `reset`; e `workflow-fixed-answer` S-61 estourou 20 s sob carga | a consulta filtra as chaves `notification.workflow.scheduleMissed*`; o S-61 passou sozinho 3× (instabilidade de carga, sem mudança) | ✗ reiniciado do portão 1 |
 | 4 | 2026-12-18 | F3 | — | — | — | ✅ `pnpm verify` verde (portões 1-7; cobertura: 481 arquivos no limiar, 99,1 % das linhas). Antes dele, na pré-checagem: 4 clones do `jscpd` (a busca da chave do gatilho → `runOfKey` da porta das execuções; o `select` do adapter; a assinatura do `changed` → `Parameters<…>`; os imports do job) e o `admit` sem parâmetros |
+| 1 | 2026-12-18 | F4 | 7 · cobertura | `files-upload-api` S-305 (backend, upload) não viu o arquivo temporário no `waitFor` sob a carga do portão — fora do que a F4 tocou | nenhuma: passou sozinho 3× (instabilidade de carga) | ✗ reiniciado do portão 1 |
+| 2 | 2026-12-18 | F4 | 7 · cobertura | `test/integration/scripts/tunnel.spec.mjs` (o `expect.poll` de 1 s pelo arquivo do pid) estourou sob a carga do portão — outro teste, também fora da F4; o S-305 passou | nenhuma: passou sozinho 3× (instabilidade de carga) | ✗ reiniciado do portão 1 |
+| 3 | 2026-12-18 | F4 | — | — | — | ✅ `pnpm verify` verde (portões 1-7; cobertura: 498 arquivos no limiar, 99,1 % das linhas). Antes dele, na pré-checagem: as chaves `mailSettings.*`/`webhookSettings.*` com 2 segmentos (o web exige exatamente 3 → `mail.settings.*`, `mail.help.*`, `webhook.settings.*`, `webhook.help.*`), a complexidade 12 do `ScheduleControl`, e 9 clones do `jscpd` — 6 no Dart novo (o `readBody` em `core/network/wire_body.dart`, o começo do `build` por `screen_context`, o cartão por `ContentColumn`) e 3 no web (o ritmo do teste em `shared/lib/cooldown.ts` e `useCooldown`, o `SectionFrame` das duas seções, [D-60](decisions.md#f4--clientes)) |
 
 ---
 
@@ -85,6 +88,7 @@ Decisão que altera o plano entra aqui **e** no documento normativo corresponden
 
 | Data | Decisão | Motivo | Afetou |
 |---|---|---|---|
+| 2026-12-18 | F4: [D-52](decisions.md#f4--clientes) (o `to` vira o tipo de campo `recipient`, ao lado do `webhook` da D-26), [D-53](decisions.md#f4--clientes) (a feature `web/src/features/delivery/`), [D-54](decisions.md#f4--clientes) (`?group=` nas Configurações, para o Email levar ao grupo das variáveis), [D-55](decisions.md#f4--clientes) (o que falta dito pelo cliente, sem campo novo), [D-56](decisions.md#f4--clientes) (a coluna Agenda, o fuso do workflow quando o relógio difere, os perdidos num diálogo; o detalhe é o editor), [D-57](decisions.md#f4--clientes) (o texto genérico do `deliveryFailed`, a linha canal: resultado, `ignoreAndContinue` e a consequência dele), [D-58](decisions.md#f4--clientes) (o controle `webhook`), [D-59](decisions.md#f4--clientes) (a tela `/mail` do app, que não tem Configurações; horários no fuso do aparelho), [D-60](decisions.md#f4--clientes) (o ritmo do teste no `shared`, contra a duplicação) | o B-15 nomeava uma pasta que é a casca, o app não tem tela de Configurações, o web não tem detalhe de workflow, e o `to` era texto puro com um conjunto conhecido | contrato (`workflow-action-field`: `webhook`, `recipient`; `x-control` no formato), [web/03](../../architecture/web/03-ui-system.md) (tabela dos tipos, registro das seções), [mobile/04](../../architecture/mobile/04-ui.md) (menu lateral), `page-never-scrolls.json`, B-15…B-17; nota em F5 |
 | 2026-12-17 | [D-22](decisions.md#f0--normas-e-contrato): ajuste ao trabalho feito sem plano no mesmo dia — variáveis novas também na tela de configuração (ADR-033, regras 13 e 14), o SMTP editado em "Variáveis de ambiente", nenhuma interface nova de agenda (o editor já tem o construtor de cron e o fuso, ADR-035), os formulários das ações pelo catálogo, as seções novas no `page-never-scrolls` (regra 15); a [D-13](decisions.md#f3--agendamento) passa a recomendar o fuso opcional | pedido do usuário: conferir os planos não executados depois do trabalho sem plano de 2026-12-17, para a próxima execução não refazer nem contradizer | [README](README.md), B-02, B-03, B-11, B-12, B-15, B-16, B-18, B-19; S-04, S-69; S-115…S-117 novos |
 | 2026-12-18 | As 13 decisões em aberto respondidas pelo usuário, e a [D-23](decisions.md#f1--email) nova. Contra a recomendação: email em HTML sanitizado com parte em texto e a execução no corpo e anexada (D-08, D-23); um reenvio da entrega incerta com o mesmo `Message-ID`/`Idempotency-Key` (D-16); endereço privado vale se listado, com conexão no IP resolvido e sem o campo `private` (D-10); redirecionamento seguido dentro da allowlist, até 3 saltos (D-11); o corpo completo da resposta como saída, até o teto, como campo de conteúdo (D-12) | pedido do usuário: fechar os gaps do plano em perguntas interativas | [README](README.md) (escopo, R-01, R-03, R-10 e R-11 novos), B-02, B-03, B-05, B-06, B-08, B-09, B-10, B-15, B-18; S-26, S-30, S-41, S-50, S-51, S-53, S-55, S-58, S-63, S-64, S-95, S-105, S-108; S-118…S-127 novos |
 | 2026-12-18 | F3: a conferência do gap da [D-14](decisions.md#f3--agendamento) (`croner` MIT, sem dependências, as duas trocas de horário de verão), [D-45](decisions.md#f3--agendamento) (quando um horário passou com o backend desligado; o que o e2e grava), [D-46](decisions.md#f3--agendamento) (a linha avança por `UPDATE` condicional depois da chave, e não na transação dela), [D-47](decisions.md#f3--agendamento) (o dialeto do cron), [D-48](decisions.md#f3--agendamento) (`scheduleWhere`), [D-49](decisions.md#f3--agendamento) (motivos `rate` e `workspaceBusy`, os 20 na linha, central e trilha), [D-50](decisions.md#f3--agendamento) (quando o bloco chega aos clientes), [D-51](decisions.md#f3--agendamento) (o intervalo `runtime`) | o B-13 pedia o avanço na transação da chave e três motivos; a `croner` aceita mais que os 5 campos; o 04 não tinha achado para o `where` | [04](../../architecture/shared/04-errors-and-http.md) (`scheduleWhere`, motivos do `scheduleInvalid`), [05](../../architecture/shared/05-websocket-protocol.md) (o bloco), [03-modules](../../architecture/backend/03-modules.md), contrato (`workflow-schedule-miss`), B-11…B-14; notas em F4 e F5 |

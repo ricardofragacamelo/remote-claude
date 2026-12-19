@@ -20,6 +20,8 @@
       "/settings/editor",
       "/settings/search",
       "/settings/terminal",
+      "/settings/mail",
+      "/settings/webhooks",
       "/settings/environment",
       "/about"
     ]

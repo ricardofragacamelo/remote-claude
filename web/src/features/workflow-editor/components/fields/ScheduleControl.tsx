@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { WorkflowSchedule } from '@remote-claude/contracts';
+
+import { ScheduleNext } from '@/features/workflow';
 
 import { cn } from '@/shared/lib/utils';
 import {
@@ -245,7 +248,13 @@ function Reading({ schedule }: { readonly schedule: Schedule }): React.JSX.Eleme
  * days chosen, monthly — and what that asks for, read back in words beside the cron expression it
  * writes; or the expression by hand, for a schedule none of these says.
  */
-export function ScheduleControl(props: ControlProps): React.JSX.Element {
+export function ScheduleControl({
+  active,
+  ...props
+}: ControlProps & {
+  /** The schedule of the active version, as the backend computed it (plan 37, B-16). */
+  readonly active?: WorkflowSchedule | null;
+}): React.JSX.Element {
   const { t } = useTranslation();
   const text = typeof props.value === 'string' ? props.value : '';
   const read = scheduleOf(text);
@@ -281,6 +290,32 @@ export function ScheduleControl(props: ControlProps): React.JSX.Element {
       {chosen !== '' && <Details schedule={schedule} put={put} />}
       {chosen === 'custom' && <CustomExpression {...props} />}
       {chosen !== '' && chosen !== 'custom' && <Reading schedule={schedule} />}
+      <ActiveNext active={active} written={text} />
+    </div>
+  );
+}
+
+/**
+ * What only the backend knows (plan 37, B-16, D-22): when the active version runs next, beside the
+ * reading — or, when the text now says another schedule, that this one counts once activated.
+ */
+function ActiveNext({
+  active,
+  written,
+}: {
+  readonly active: WorkflowSchedule | null | undefined;
+  readonly written: string;
+}): React.JSX.Element | null {
+  const { t } = useTranslation();
+  if (active === null || active === undefined) {
+    return null;
+  }
+  if (active.cron !== written.trim()) {
+    return <p className={HINT}>{t('workflowEditor.cron.otherActive')}</p>;
+  }
+  return (
+    <div className="text-ui-sm" role="status">
+      <ScheduleNext schedule={active} label="workflowEditor.cron.next" />
     </div>
   );
 }

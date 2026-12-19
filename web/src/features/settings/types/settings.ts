@@ -15,6 +15,11 @@ export interface SettingOption {
   readonly labelKey: string;
 }
 
+/** What a section is handed: the group a link named in `?group=`, to open and bring into view. */
+export interface SettingsSectionProps {
+  readonly group?: string | undefined;
+}
+
 /**
  * One section of the app's Settings — a registry entry: plan 06 declares Appearance and Workspaces,
  * plan 07 registers "Editor" and plan 12 "Terminal". **Never** the agent's settings, which are the
@@ -25,7 +30,7 @@ export interface SettingsSectionEntry extends RegistryEntry {
   readonly id: string;
   readonly labelKey: string;
   readonly icon: LucideIcon;
-  readonly component: ComponentType;
+  readonly component: ComponentType<SettingsSectionProps>;
   readonly options: readonly SettingOption[];
 
   /** A section of many rows takes the wide frame — the variables of the installation (ADR-033). */

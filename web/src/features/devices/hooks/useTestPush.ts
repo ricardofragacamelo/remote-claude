@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import type { AppError } from '@/shared/api/errors';
+import { answeredWith } from '@/shared/lib/cooldown';
 import { readDevicesAgain } from '../lib/device-cache';
 import { cooldownOf, testPushFailureOf } from '../lib/test-push-outcome';
 import type { TestPushOutcome } from '../lib/test-push-outcome';
@@ -60,13 +61,7 @@ export function useTestPush(): TestPushes {
         .then((): TestPushOutcome => ({ kind: 'delivered' }))
         .catch((error: AppError) => testPushFailureOf(error))
         .then((outcome) => {
-          const wait = cooldownOf(outcome);
-          put(deviceId, {
-            sending: false,
-            outcome,
-            readyAt: wait > 0 ? Date.now() + wait * 1_000 : null,
-            wait,
-          });
+          put(deviceId, answeredWith(outcome, cooldownOf(outcome)));
           sending.current.delete(deviceId);
           readDevicesAgain(queryClient);
         });

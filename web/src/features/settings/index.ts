@@ -17,4 +17,11 @@ export {
   sectionFor,
   settingsSections,
 } from './store/settings-sections';
-export type { SettingMatch, SettingOption, SettingsSectionEntry } from './types/settings';
+export type {
+  SettingMatch,
+  SettingOption,
+  SettingsSectionEntry,
+  SettingsSectionProps,
+} from './types/settings';
+export { readSettingsSearch } from './lib/settings-search';
+export type { SettingsSearch } from './lib/settings-search';

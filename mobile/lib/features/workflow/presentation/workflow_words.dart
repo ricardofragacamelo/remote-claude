@@ -63,6 +63,7 @@ String remediationText(AppLocalizations l10n, String action) => switch (action) 
   'grantRuleAndRetry' => l10n.workflowRemediationGrantRule,
   'takeOver' => l10n.workflowRemediationTakeOver,
   'editAndResume' => l10n.workflowRemediationEditAndResume,
+  'ignoreAndContinue' => l10n.workflowRemediationIgnoreAndContinue,
   _ => l10n.workflowRemediationUnknown,
 };
 
@@ -80,6 +81,7 @@ String? consequenceText(AppLocalizations l10n, String action) => switch (action)
   'grantRuleAndRetry' => l10n.workflowConsequenceGrantRule,
   'takeOver' => l10n.workflowConsequenceTakeOver,
   'editAndResume' => l10n.workflowConsequenceEditAndResume,
+  'ignoreAndContinue' => l10n.workflowConsequenceIgnoreAndContinue,
   _ => null,
 };
 
@@ -223,6 +225,49 @@ String runErrorText(AppLocalizations l10n, RunError error) {
     _ => l10n.workflowRunErrorUnknown,
   };
 }
+
+/// The line under a failed delivery: its channel and what happened (plan 37, B-17) — `null` for any
+/// other error, and for a notice, which names its channels rather than one.
+String? deliveryText(AppLocalizations l10n, RunError error) {
+  final String? channel = error.params['channel'];
+  if (error.kind != 'deliveryFailed' || channel == null) {
+    return null;
+  }
+  return l10n.workflowDeliveryVia(_channelText(l10n, channel), _outcomeText(l10n, error.params));
+}
+
+/// The word of a delivery's channel — a generic one for a channel this build does not know.
+String _channelText(AppLocalizations l10n, String channel) => switch (channel) {
+  'mail' => l10n.workflowDeliveryMail,
+  'webhook' => l10n.workflowDeliveryWebhook,
+  _ => l10n.workflowDeliveryChannel,
+};
+
+/// What happened to a delivery, from its `outcome` — and its `status`, for a server that answered.
+String _outcomeText(AppLocalizations l10n, Map<String, String> params) {
+  final String outcome = params['outcome'] ?? '';
+  return switch (outcome) {
+    'refused' => l10n.workflowDeliveryOutcomeRefused,
+    'unreachable' => l10n.workflowDeliveryOutcomeUnreachable,
+    'timeout' => l10n.workflowDeliveryOutcomeTimeout,
+    'status' => l10n.workflowDeliveryOutcomeStatus(params['status'] ?? ''),
+    'unknown' => l10n.workflowDeliveryOutcomeUnknown,
+    'refusedByPolicy' => l10n.workflowDeliveryOutcomeRefusedByPolicy,
+    'responseTooLarge' => l10n.workflowDeliveryOutcomeResponseTooLarge,
+    _ => l10n.workflowDeliveryOutcomeOther(outcome),
+  };
+}
+
+/// Why a scheduled time did not run (plan 37, B-17) — a generic word for a reason this build does
+/// not know.
+String missReasonText(AppLocalizations l10n, String reason) => switch (reason) {
+  'backendDown' => l10n.workflowMissReasonBackendDown,
+  'concurrency' => l10n.workflowMissReasonConcurrency,
+  'paused' => l10n.workflowMissReasonPaused,
+  'rate' => l10n.workflowMissReasonRate,
+  'workspaceBusy' => l10n.workflowMissReasonWorkspaceBusy,
+  _ => l10n.workflowMissReasonUnknown,
+};
 
 /// How long, as `1h 02m`, `3m 05s`, `12s` — empty while unknown.
 String durationText(AppLocalizations l10n, int? milliseconds) {

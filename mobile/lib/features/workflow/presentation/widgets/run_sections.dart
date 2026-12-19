@@ -152,6 +152,7 @@ List<Widget> remedyChoices(
       NoteLine(l10n.workflowRemedyOnWeb(remediationText(l10n, action)))
     else
       FilledButton.tonal(
+        key: ValueKey<String>('remedy-$action'),
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
         onPressed: choose == null ? null : () => choose(action),
         child: Text(remediationText(l10n, action)),
@@ -194,6 +195,8 @@ class _ErrorCard extends StatelessWidget {
           children: <Widget>[
             Text(step.step, style: text.labelLarge),
             Text(runErrorText(l10n, error), style: text.bodyLarge),
+            if (deliveryText(l10n, error) case final String delivery)
+              _DeliveryLine(seq: step.seq, channel: error.params['channel'], text: delivery),
             if (details != null) SelectableText(details),
             if (error.cause case final String cause) Text(l10n.workflowRunDiagnosis(cause)),
             if ((error.log, onLog) case (final String log, final void Function(String) open?))
@@ -209,6 +212,29 @@ class _ErrorCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Which channel failed to deliver, and how — with the channel's icon (plan 37, B-17, S-101).
+class _DeliveryLine extends StatelessWidget {
+  const _DeliveryLine({required this.seq, required this.channel, required this.text});
+
+  final int seq;
+  final String? channel;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    key: ValueKey<String>('run-delivery-$seq'),
+    spacing: Tokens.spaceSm,
+    children: <Widget>[
+      Icon(switch (channel) {
+        'mail' => Icons.mail_outline,
+        'webhook' => Icons.webhook,
+        _ => Icons.outbox_outlined,
+      }),
+      Expanded(child: Text(text)),
+    ],
+  );
 }
 
 /// One entry of the timeline, opened for its prompt, its output and its error — the same in the

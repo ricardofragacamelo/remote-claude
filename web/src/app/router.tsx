@@ -19,7 +19,7 @@ import { readRunSearch } from '@/features/workflow';
 import { readEditorSearch } from './editor-search';
 import { validateLogsSearch } from '@/features/diagnostics';
 import { readNewRuleSearch, readRulesSearch } from '@/features/permission';
-import { firstSectionId, settingsSections } from '@/features/settings';
+import { firstSectionId, readSettingsSearch, settingsSections } from '@/features/settings';
 import { readUsageSearch } from '@/features/usage';
 import { AboutRoute } from './AboutRoute';
 import { AgentSettingsRoute } from './AgentSettingsRoute';
@@ -385,6 +385,7 @@ const settingsIndexRoute = createRoute({
 const settingsRoute = createRoute({
   getParentRoute: () => frameRoute,
   path: '/settings/$section',
+  validateSearch: readSettingsSearch,
   beforeLoad: ({ params }) => {
     const entries = settingsSections.entries();
     const first = firstSectionId(entries);

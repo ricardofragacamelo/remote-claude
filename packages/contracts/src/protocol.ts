@@ -1157,7 +1157,7 @@ export interface WebhookAllowlistEntry {
 export interface WorkflowActionField {
   readonly name: string;
   /** The control the form draws. */
-  readonly type: 'text' | 'template' | 'number' | 'boolean' | 'duration' | 'enum' | 'list' | 'path' | 'permissions' | 'output' | 'object' | 'steps' | 'condition' | 'next' | 'fallback' | 'engine' | 'items' | 'map' | 'union' | 'longText' | 'longTemplate' | 'model' | 'effort' | 'cron' | 'timezone';
+  readonly type: 'text' | 'template' | 'number' | 'boolean' | 'duration' | 'enum' | 'list' | 'path' | 'permissions' | 'output' | 'object' | 'steps' | 'condition' | 'next' | 'fallback' | 'engine' | 'items' | 'map' | 'union' | 'longText' | 'longTemplate' | 'model' | 'effort' | 'cron' | 'timezone' | 'webhook' | 'recipient';
   readonly required: boolean;
   /** The values of an `enum` field. */
   readonly options: readonly string[];

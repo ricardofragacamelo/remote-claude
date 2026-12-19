@@ -49,6 +49,10 @@ const String workspacesRoute = '/workspaces';
 /// web ([D-04](../../../../docs/plans/03-rules-and-audit/decisions.md#d-04--onde-a-revogação-mora)).
 const String rulesRoute = '/rules';
 
+/// The email of the person — the state of the mail, their address and the test — and the webhooks
+/// their workflows may call: the app has no settings screen, so they live here (plan 37, B-17).
+const String mailRoute = '/mail';
+
 /// What a person looks at, and switches `debug` on from, when something is not working.
 const String diagnosticsRoute = '/diagnostics';
 

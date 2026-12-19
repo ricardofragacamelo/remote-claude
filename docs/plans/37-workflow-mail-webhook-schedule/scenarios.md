@@ -186,23 +186,23 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-93 | Configurações → Email mostra o endereço em uso, ou "desligado" com o que falta, em `en` e `pt-BR` | eq | integration | — | B-15 | ⬜ |
-| S-94 | "Enviar email de teste" mostra sucesso; o `429` mostra "de novo em {seconds} s" com o botão desabilitado até lá | fron | integration | `RATE_LIMITED` | B-15 | ⬜ |
-| S-95 | Configurações → Webhooks lista rótulo, origem e prefixo, e nenhum valor de cabeçalho; a seção passa no axe | eq | integration | — | B-15 | ⬜ |
-| S-96 | a lista de workflows mostra "próxima execução" no fuso de quem olha, com o fuso do workflow ao lado quando difere | eq | integration | — | B-16 | ⬜ |
-| S-97 | os perdidos aparecem com o motivo traduzido e a contagem ("e mais 2") | eq | integration | — | B-16 | ⬜ |
-| S-98 | `deliveryFailed` no painel mostra o canal, o resultado e os botões `retry` e `ignoreAndContinue`; o clique chama a remediação | est | integration | — | B-16 | ⬜ |
-| S-99 | cada `details[]` novo da validação aparece no campo certo, traduzido | err | integration | — | B-16 | ⬜ |
-| S-116 | o formulário do passo `webhook.call` sugere na `url` as entradas que o usuário pode usar e mostra `webhookNotAllowed` no campo; o de `email.send` desenha `subject` e `body` como texto longo com "Inserir um valor" e `to` com o padrão visível; nenhum controle de agenda novo — o gatilho `schedule` usa o construtor e o fuso do editor, com o próximo horário do backend ao lado ([D-22](decisions.md#f0--normas-e-contrato)) | eq | integration | — | B-16 | ⬜ |
+| S-93 | Configurações → Email mostra o endereço em uso, ou "desligado" com o que falta, em `en` e `pt-BR` | eq | integration | — | B-15 | ✅ |
+| S-94 | "Enviar email de teste" mostra sucesso; o `429` mostra "de novo em {seconds} s" com o botão desabilitado até lá | fron | integration | `RATE_LIMITED` | B-15 | ✅ |
+| S-95 | Configurações → Webhooks lista rótulo, origem e prefixo, e nenhum valor de cabeçalho; a seção passa no axe | eq | integration | — | B-15 | ✅ |
+| S-96 | a lista de workflows mostra "próxima execução" no fuso de quem olha, com o fuso do workflow ao lado quando difere | eq | integration | — | B-16 | ✅ |
+| S-97 | os perdidos aparecem com o motivo traduzido e a contagem ("e mais 2") | eq | integration | — | B-16 | ✅ |
+| S-98 | `deliveryFailed` no painel mostra o canal, o resultado e os botões `retry` e `ignoreAndContinue`; o clique chama a remediação | est | integration | — | B-16 | ✅ |
+| S-99 | cada `details[]` novo da validação aparece no campo certo, traduzido | err | integration | — | B-16 | ✅ |
+| S-116 | o formulário do passo `webhook.call` sugere na `url` as entradas que o usuário pode usar e mostra `webhookNotAllowed` no campo; o de `email.send` desenha `subject` e `body` como texto longo com "Inserir um valor" e `to` com o padrão visível; nenhum controle de agenda novo — o gatilho `schedule` usa o construtor e o fuso do editor, com o próximo horário do backend ao lado ([D-22](decisions.md#f0--normas-e-contrato)) | eq | integration | — | B-16 | ✅ |
 
 ## App — B-17
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-100 | a lista de workflows do app mostra o próximo horário e o último perdido | eq | integration | — | B-17 | ⬜ |
-| S-101 | o painel vertical mostra `deliveryFailed` com as duas remediações como botões | est | integration | — | B-17 | ⬜ |
-| S-102 | Configurações do app mostra o endereço em uso e manda o email de teste; o `429` desabilita o botão com a espera | fron | integration | `RATE_LIMITED` | B-17 | ⬜ |
-| S-103 | as chaves novas existem em `en` e `pt` e estão no mapa compartilhado (`pnpm i18n:check`) | eq | unit | — | B-17 | ⬜ |
+| S-100 | a lista de workflows do app mostra o próximo horário e o último perdido | eq | integration | — | B-17 | ✅ |
+| S-101 | o painel vertical mostra `deliveryFailed` com as duas remediações como botões | est | integration | — | B-17 | ✅ |
+| S-102 | Configurações do app mostra o endereço em uso e manda o email de teste; o `429` desabilita o botão com a espera | fron | integration | `RATE_LIMITED` | B-17 | ✅ |
+| S-103 | as chaves novas existem em `en` e `pt` e estão no mapa compartilhado (`pnpm i18n:check`) | eq | unit | — | B-17 | ✅ |
 
 ## E2E — B-18…B-20
 

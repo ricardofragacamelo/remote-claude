@@ -7,6 +7,7 @@ import { LearnMore } from '@/shared/components/LearnMore';
 import type { RunControls } from '../hooks/useWorkflowRuns';
 import { errorsOf } from '../lib/batches';
 import { keyOf, REMEDIATION_KEYS } from '../lib/labels';
+import { DeliveryFailureLine } from './DeliveryFailureLine';
 import { EvidenceDialog } from './EvidenceDialog';
 import { RemediationDialog } from './RemediationDialog';
 import type { AskedRemediation } from './RemediationDialog';
@@ -201,6 +202,7 @@ function ErrorHead({
           message: t(error.messageKey, error.params),
         })}
       </p>
+      <DeliveryFailureLine error={error} />
       {!error.open && <p className="text-muted-foreground">{t('workflow.panel.errorResolved')}</p>}
       {error.details !== null && <pre className="whitespace-pre-wrap">{error.details}</pre>}
       {typeof cause === 'string' && <p>{t('workflow.panel.diagnosis', { cause })}</p>}

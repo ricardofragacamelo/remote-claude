@@ -930,6 +930,7 @@ function EditorBody({
         config={
           <ConfigurationPanel
             fields={topFields}
+            schedule={workflow.schedule ?? null}
             text={document.text}
             errors={editing.check.errors}
             onChange={tools.topField}

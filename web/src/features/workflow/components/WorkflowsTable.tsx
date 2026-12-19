@@ -14,6 +14,7 @@ import { keyOf, RUN_STATUS_KEYS } from '../lib/labels';
 import { primaryActionOf, workflowRowActions } from '../lib/workflow-actions';
 import type { WorkflowRowHandlers } from '../lib/workflow-actions';
 import { stateOf } from '../lib/workflow-state';
+import { WorkflowScheduleCell } from './WorkflowScheduleView';
 import { WorkflowStateChip } from './WorkflowStateChip';
 
 export interface WorkflowsTableProps {
@@ -27,6 +28,9 @@ export interface WorkflowsTableProps {
 
 /** The last run leaves the list when it is narrow — the help open, a phone —, before the name does. */
 const LAST_RUN_CELL = 'hidden w-44 @2xl:table-cell';
+
+/** The schedule leaves first: it is a line of its own only where the list has room for it. */
+const SCHEDULE_CELL = 'hidden w-60 @3xl:table-cell';
 
 /** The button of the state leaves it last of all: the `⋯` has the same action. */
 const PRIMARY_BUTTON = 'hidden whitespace-nowrap @md:inline-flex';
@@ -71,6 +75,9 @@ export function WorkflowsTable({
             </th>
             <th scope="col" className="w-28 p-2 font-medium @lg:w-44">
               {t('workflow.list.state')}
+            </th>
+            <th scope="col" className={cn('p-2 font-medium', SCHEDULE_CELL)}>
+              {t('workflow.list.schedule')}
             </th>
             <th scope="col" className={cn('p-2 font-medium', LAST_RUN_CELL)}>
               {t('workflow.list.lastRun')}
@@ -143,6 +150,9 @@ function WorkflowRow({
       </th>
       <td className="p-2">
         <WorkflowStateChip state={stateOf(workflow)} />
+      </td>
+      <td className={cn('p-2 text-ui-sm', SCHEDULE_CELL)}>
+        <WorkflowScheduleCell schedule={workflow.schedule} />
       </td>
       <td className={cn('p-2 text-ui-sm', LAST_RUN_CELL)}>
         <LastRun run={workflow.lastRun} onOpenRun={onOpenRun} />

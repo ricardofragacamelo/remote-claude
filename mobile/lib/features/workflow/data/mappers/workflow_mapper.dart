@@ -4,19 +4,9 @@
 library;
 
 import 'package:remote_claude/core/network/contracts/protocol.g.dart' as wire;
+import 'package:remote_claude/core/network/wire_body.dart';
 import 'package:remote_claude/features/workflow/domain/entities/workflow_item.dart';
-
-/// Reads [body] with [read], or `null` when it is not a map or not the shape [read] expects.
-T? readBody<T>(Object? body, T Function(Map<String, Object?> json) read) {
-  if (body is! Map<String, Object?>) {
-    return null;
-  }
-  try {
-    return read(body);
-  } on TypeError {
-    return null;
-  }
-}
+import 'package:remote_claude/features/workflow/domain/entities/workflow_schedule.dart';
 
 /// `GET /workflows` as the list.
 WorkflowList? workflowListFrom(Object? body) => readBody(body, (Map<String, Object?> json) {
@@ -42,8 +32,28 @@ WorkflowItem _itemFrom(wire.WorkflowSummary item) {
           in item.conflictsWith ?? const <wire.WorkflowAnswerer>[])
         other.workflowName,
     ],
+    schedule: scheduleOf(item.schedule),
   );
 }
+
+/// The schedule block of the wire (plan 37, B-17) — `null` without one. A miss whose time does not
+/// read is dropped, never the block.
+WorkflowSchedule? scheduleOf(wire.WorkflowSchedule? schedule) => schedule == null
+    ? null
+    : WorkflowSchedule(
+        cron: schedule.cron,
+        timezone: schedule.timezone,
+        nextFireAt: _instantOf(schedule.nextFireAt),
+        lastFiredAt: _instantOf(schedule.lastFiredAt),
+        missed: <ScheduleMiss>[
+          for (final wire.WorkflowScheduleMiss miss in schedule.missed)
+            if (_instantOf(miss.at) case final DateTime at)
+              ScheduleMiss(at: at, reason: miss.reason, skipped: miss.skipped),
+        ],
+      );
+
+/// An ISO instant, in UTC — `null` for none, or for one that does not read.
+DateTime? _instantOf(String? iso) => iso == null ? null : DateTime.tryParse(iso)?.toUtc();
 
 /// `GET /workflows/:id` as one workflow.
 WorkflowDetail? workflowDetailFrom(Object? body) => readBody(body, (Map<String, Object?> json) {
@@ -55,6 +65,7 @@ WorkflowDetail? workflowDetailFrom(Object? body) => readBody(body, (Map<String, 
     latestValid: detail.latest.head.valid,
     active: _activationOf(detail.active),
     lastActivation: _activationOf(detail.lastActivation),
+    schedule: scheduleOf(detail.schedule),
   );
 });
 

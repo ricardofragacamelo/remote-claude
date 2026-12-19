@@ -110,6 +110,8 @@ void main() {
         marker(folderRoute, 'folder'),
         marker(workspacesRoute, 'picker'),
         marker(rulesRoute, 'the rules'),
+        // The email of the person and the webhooks (plan 37, B-17).
+        marker(mailRoute, 'the mail'),
         marker(connectionRoute, 'the address'),
         // "Logs and diagnostics" opens the health (plan 18, D-08).
         marker(healthRoute, 'the health'),
@@ -155,6 +157,7 @@ void main() {
       final List<String> order = <String>[
         l10n.foldersHelpOpen,
         l10n.rulesOpen,
+        l10n.mailScreenTitle,
         l10n.connectionTitle,
         l10n.diagnosticsNavLabel,
         l10n.commonActionSignOut,
@@ -380,6 +383,7 @@ void main() {
 
       for (final (String label, String said) in <(String, String)>[
         (l10n.rulesOpen, 'the rules'),
+        (l10n.mailScreenTitle, 'the mail'),
         (l10n.connectionTitle, 'the address'),
         (l10n.diagnosticsNavLabel, 'the health'),
       ]) {

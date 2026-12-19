@@ -26,7 +26,11 @@ export type FieldType =
   | 'model'
   | 'effort'
   | 'cron'
-  | 'timezone';
+  | 'timezone'
+  /** The address of a `webhook.call`: one under an entry of the allowlist the person may use (plan 37, D-26). */
+  | 'webhook'
+  /** The `to` of an `email.send`: the owner, `me`, or their verified address written out (plan 37, D-52). */
+  | 'recipient';
 
 /** One field of an action, as the schema says it. */
 export interface FieldShape {

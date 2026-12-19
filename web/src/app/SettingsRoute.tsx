@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Link, useNavigate, useParams } from '@tanstack/react-router';
+import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { useEngines } from '@/features/session';
@@ -19,6 +19,7 @@ export function SettingsRoute(): React.JSX.Element {
   const { t } = useTranslation();
   const shortcuts = useShellShortcuts();
   const { section } = useParams({ from: '/_frame/settings/$section' });
+  const { group } = useSearch({ from: '/_frame/settings/$section' });
   const navigate = useNavigate();
   const { directory } = useEngines();
   const wide = sectionFor(useSettingsSections(), section)?.wide === true;
@@ -38,7 +39,7 @@ export function SettingsRoute(): React.JSX.Element {
       shortcuts={shortcuts}
       wide={wide}
     >
-      <SettingsScreen section={section} onSection={goTo} />
+      <SettingsScreen section={section} group={group} onSection={goTo} />
       {/* The agent's own settings are not a section here: they have a screen (13 · D-27). */}
       {directory?.defaultEngine !== null && directory?.defaultEngine !== undefined && (
         <p className="text-ui-sm text-muted-foreground">

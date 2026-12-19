@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, Code2, Plus, Trash2 } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { WorkflowActionField } from '@remote-claude/contracts';
+import type { WorkflowActionField, WorkflowSchedule } from '@remote-claude/contracts';
 
 import { IconButton } from '@/shared/components/IconButton';
 import { Button } from '@/shared/components/ui/button';
@@ -26,6 +26,7 @@ import { FieldFrame } from './FieldFrame';
 import { LongTextControl } from './LongTextControl';
 import { ScheduleControl } from './ScheduleControl';
 import { DurationControl, TimezoneControl } from './time-controls';
+import { RecipientControl, WebhookControl } from './delivery-controls';
 import { TextModeEditor } from './TextModeEditor';
 import type { WorkflowAgent } from '../../lib/workflow-agent';
 
@@ -50,6 +51,11 @@ export interface FieldContext {
    * `null` where nothing is inherited (the top of the workflow itself).
    */
   inheritedAt(path: string): WorkflowAgent | null;
+  /**
+   * When the active version runs next, as the backend computed it — `null` without a schedule active
+   * (plan 37, B-16): the `cron` control says it beside its reading.
+   */
+  readonly schedule: WorkflowSchedule | null;
   /**
    * What the validator of the workflow says of the field at `path`, translated — and of everything
    * inside it when `deep` (a field edited as text, whose inner fields are not drawn).
@@ -441,8 +447,9 @@ const LEAVES: Readonly<
   boolean: BooleanControl,
   path: PathControl,
   duration: DurationControl,
-  cron: ScheduleControl,
   timezone: TimezoneControl,
+  webhook: WebhookControl,
+  recipient: RecipientControl,
 };
 
 /** The control of a leaf, with what the screen around it gives it. */
@@ -479,6 +486,7 @@ const CONTEXTUAL: Readonly<Partial<Record<WorkflowActionField['type'], Contextua
   ),
   model: ({ props, context }) => <ModelControl {...props} context={context} />,
   effort: ({ props, context }) => <EffortControl {...props} context={context} />,
+  cron: ({ props, context }) => <ScheduleControl {...props} active={context.schedule} />,
 };
 
 /**

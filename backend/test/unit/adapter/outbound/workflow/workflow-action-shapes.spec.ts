@@ -103,6 +103,28 @@ describe('the catalogue of actions — plan 36, B-07', () => {
     expect(fields.has('action')).toBe(false);
   });
 
+  it('draws the recipient and the webhook address with controls of their own, and the mail texts long — plan 37, D-26, S-116', () => {
+    const typesOf = (action: string): Record<string, string> =>
+      Object.fromEntries(
+        (catalogue.list().find((entry) => entry.action === action)?.fields ?? []).map((field) => [
+          field.name,
+          field.type,
+        ]),
+      );
+
+    expect(typesOf('email.send')).toMatchObject({
+      to: 'recipient',
+      subject: 'longTemplate',
+      body: 'longTemplate',
+      includeContent: 'boolean',
+    });
+    expect(typesOf('webhook.call')).toMatchObject({
+      url: 'webhook',
+      method: 'enum',
+      body: 'longTemplate',
+    });
+  });
+
   it('marks a container as a group, an action this installation does not run with its plan', () => {
     const each = catalogue.list().find((entry) => entry.action === 'foreach');
     const answer = catalogue.list().find((entry) => entry.action === 'question.answer');

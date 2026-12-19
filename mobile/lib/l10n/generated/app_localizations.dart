@@ -7997,7 +7997,7 @@ abstract class AppLocalizations {
   /// Plan 32, F8 — Run error: deliveryFailed
   ///
   /// In en, this message translates to:
-  /// **'The notice could not be delivered.'**
+  /// **'What this step sends could not be delivered.'**
   String get workflowRunErrorDeliveryFailed;
 
   /// Plan 32, F8 — Run error: definitionChanged
@@ -8575,6 +8575,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The run goes on in a newer version of its workflow.'**
   String get workflowConsequenceEditAndResume;
+
+  /// Plan 37, F4 — what ignoring a failed delivery does
+  ///
+  /// In en, this message translates to:
+  /// **'The step ends as skipped, nothing is sent, and the run goes on to the next step.'**
+  String get workflowConsequenceIgnoreAndContinue;
 
   /// Plan 34, F8 — workflowDecisionAuthorizeDuringRun
   ///
@@ -9625,6 +9631,498 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No app on this phone opens this address.'**
   String get openOnWebFailed;
+
+  /// Plan 37, F4 — the heading of the schedule in a workflow sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get workflowScheduleHeading;
+
+  /// Plan 37, F4 — the next time of a schedule, in the viewer zone
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {time}'**
+  String workflowScheduleNext(String time);
+
+  /// Plan 37, F4 — no next time while every workflow is paused
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is scheduled while your workflows are paused.'**
+  String get workflowSchedulePaused;
+
+  /// Plan 37, F4 — the last time a schedule fired
+  ///
+  /// In en, this message translates to:
+  /// **'Last: {time}'**
+  String workflowScheduleLast(String time);
+
+  /// Plan 37, F4 — a schedule that never fired
+  ///
+  /// In en, this message translates to:
+  /// **'Has not run on schedule yet'**
+  String get workflowScheduleNeverFired;
+
+  /// Plan 37, F4 — how many times of a schedule did not run
+  ///
+  /// In en, this message translates to:
+  /// **'Missed: {count}'**
+  String workflowScheduleMissed(int count);
+
+  /// Plan 37, F4 — the list of the missed times
+  ///
+  /// In en, this message translates to:
+  /// **'Times that did not run'**
+  String get workflowScheduleMissedTitle;
+
+  /// Plan 37, F4 — what a missed time means
+  ///
+  /// In en, this message translates to:
+  /// **'A time that could not run is skipped, never caught up. The newest first; the 20 most recent are kept here, every one in the audit trail.'**
+  String get workflowScheduleMissedHelp;
+
+  /// Plan 37, F4 — how many earlier times a miss skipped
+  ///
+  /// In en, this message translates to:
+  /// **'and {count} more'**
+  String workflowScheduleAndMore(int count);
+
+  /// Plan 37, F4 — the zone of the workflow; the times are in the viewer zone
+  ///
+  /// In en, this message translates to:
+  /// **'The time zone of the workflow is {zone}; the times are shown in yours.'**
+  String workflowScheduleZoneTip(String zone);
+
+  /// Plan 37, F4 — why a scheduled time did not run
+  ///
+  /// In en, this message translates to:
+  /// **'The server was off'**
+  String get workflowMissReasonBackendDown;
+
+  /// Plan 37, F4 — why a scheduled time did not run
+  ///
+  /// In en, this message translates to:
+  /// **'A run was still going'**
+  String get workflowMissReasonConcurrency;
+
+  /// Plan 37, F4 — why a scheduled time did not run
+  ///
+  /// In en, this message translates to:
+  /// **'Workflows were paused'**
+  String get workflowMissReasonPaused;
+
+  /// Plan 37, F4 — why a scheduled time did not run
+  ///
+  /// In en, this message translates to:
+  /// **'The runs of the hour were used up'**
+  String get workflowMissReasonRate;
+
+  /// Plan 37, F4 — why a scheduled time did not run
+  ///
+  /// In en, this message translates to:
+  /// **'Another run held the folder'**
+  String get workflowMissReasonWorkspaceBusy;
+
+  /// Plan 37, F4 — a reason this build does not know
+  ///
+  /// In en, this message translates to:
+  /// **'Another reason'**
+  String get workflowMissReasonUnknown;
+
+  /// Plan 37, F4 — the remediation that ignores a failed delivery
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore and continue'**
+  String get workflowRemediationIgnoreAndContinue;
+
+  /// Plan 37, F4 — the channel of a failed delivery, and what happened
+  ///
+  /// In en, this message translates to:
+  /// **'{channel}: {outcome}'**
+  String workflowDeliveryVia(String channel, String outcome);
+
+  /// Plan 37, F4 — the mail channel of a delivery
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get workflowDeliveryMail;
+
+  /// Plan 37, F4 — the webhook channel of a delivery
+  ///
+  /// In en, this message translates to:
+  /// **'Webhook'**
+  String get workflowDeliveryWebhook;
+
+  /// Plan 37, F4 — a channel this build does not know
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get workflowDeliveryChannel;
+
+  /// Plan 37, F4 — what happened to a delivery
+  ///
+  /// In en, this message translates to:
+  /// **'the server refused it'**
+  String get workflowDeliveryOutcomeRefused;
+
+  /// Plan 37, F4 — what happened to a delivery
+  ///
+  /// In en, this message translates to:
+  /// **'the server could not be reached'**
+  String get workflowDeliveryOutcomeUnreachable;
+
+  /// Plan 37, F4 — what happened to a delivery
+  ///
+  /// In en, this message translates to:
+  /// **'no answer in time'**
+  String get workflowDeliveryOutcomeTimeout;
+
+  /// Plan 37, F4 — what happened to a delivery
+  ///
+  /// In en, this message translates to:
+  /// **'the server answered {status}'**
+  String workflowDeliveryOutcomeStatus(String status);
+
+  /// Plan 37, F4 — what happened to a delivery
+  ///
+  /// In en, this message translates to:
+  /// **'whether it arrived is not known'**
+  String get workflowDeliveryOutcomeUnknown;
+
+  /// Plan 37, F4 — what happened to a delivery
+  ///
+  /// In en, this message translates to:
+  /// **'refused before sending — the address, the mail settings or the allowlist changed'**
+  String get workflowDeliveryOutcomeRefusedByPolicy;
+
+  /// Plan 37, F4 — what happened to a delivery
+  ///
+  /// In en, this message translates to:
+  /// **'the answer was larger than this installation accepts'**
+  String get workflowDeliveryOutcomeResponseTooLarge;
+
+  /// Plan 37, F4 — an outcome this build does not know
+  ///
+  /// In en, this message translates to:
+  /// **'another failure ({outcome})'**
+  String workflowDeliveryOutcomeOther(String outcome);
+
+  /// Plan 37, F4 — the server has no mail server
+  ///
+  /// In en, this message translates to:
+  /// **'Mail is not set up on this server, so nothing can be sent. Whoever runs the server sets the mail server in Settings → Environment variables.'**
+  String get mailErrorNotConfigured;
+
+  /// Plan 37, F4 — the server knows no verified address of the person
+  ///
+  /// In en, this message translates to:
+  /// **'The server has not seen your verified email address yet. Sign out and sign in again, then try once more.'**
+  String get mailErrorNoAddress;
+
+  /// Plan 37, F4 — the mail server did not take the mail
+  ///
+  /// In en, this message translates to:
+  /// **'The mail server did not take the mail ({outcome}). Check the mail server settings, then try again in a moment.'**
+  String mailErrorSendFailed(String outcome);
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get mailSettingsTitle;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Where the mail of your workflows goes, and a test to see it arrive.'**
+  String get mailSettingsPurpose;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the mail settings…'**
+  String get mailSettingsLoading;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Mail on this server'**
+  String get mailSettingsStateLabel;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Whether this server has a mail server to send through. Without one the backend still runs, and every workflow that sends mail is invalid.'**
+  String get mailSettingsStateTip;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get mailSettingsOn;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get mailSettingsOff;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'This server has a mail server: your workflows can mail you.'**
+  String get mailSettingsOnHelp;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'No mail server is set. Whoever runs this machine sets it in Environment variables, in the group “Email and webhooks”; until then, every workflow that sends mail is invalid.'**
+  String get mailSettingsMissingServer;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Your address'**
+  String get mailSettingsAddressLabel;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'The address your identity provider verified for you, from your most recent sign-in.'**
+  String get mailSettingsAddressTip;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'It is the only possible destination: a workflow mails you and nobody else.'**
+  String get mailSettingsOnlyDestination;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Not known yet'**
+  String get mailSettingsNoAddress;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'The server has not seen a verified email address of yours. Sign out and sign in again; if it stays empty, your identity provider does not say your address is verified.'**
+  String get mailSettingsMissingAddress;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Last test'**
+  String get mailSettingsLastTestLabel;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'When you last sent yourself a test email from this screen or from the app.'**
+  String get mailSettingsLastTestTip;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Never sent'**
+  String get mailSettingsNeverTested;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Send a test email'**
+  String get mailSettingsTestSend;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get mailSettingsTestSending;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Again in {seconds} s'**
+  String mailSettingsTestWait(String seconds);
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Sends one short email to your address, in the language on screen — one every 30 seconds.'**
+  String get mailSettingsTestTip;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'The server took the test email to {address}. It should arrive in a moment — look in the spam folder too.'**
+  String mailSettingsTestSent(String address);
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'One test every 30 seconds. Again in {seconds} s.'**
+  String mailSettingsTestRateLimited(String seconds);
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'A workflow step “Send an email” mails the owner of the workflow, and nobody else: the address is the one your identity provider verified, never one written in the workflow. The body is Markdown, sent as safe HTML with a plain-text copy.'**
+  String get mailSettingsHelpWhat;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'On: this server has a mail server. Off: it has none — the mail server is set in Environment variables, group “Email and webhooks”, by whoever runs the machine. Your address appears after a sign-in that carried a verified email.'**
+  String get mailSettingsHelpStates;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Every email sent and every test is written to the audit trail with a digest of the address, never the address itself. The password of the mail server stays in a file on the server.'**
+  String get mailSettingsHelpNotRecorded;
+
+  /// Plan 37, F4 — the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get mailSettingsHelpOpen;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Webhooks'**
+  String get webhookSettingsTitle;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'The addresses your workflows may call with the step “Call a webhook”.'**
+  String get webhookSettingsPurpose;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'The list comes from the allowlist file of the installation: only whoever runs this machine changes it.'**
+  String get webhookSettingsSource;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get webhookSettingsReadOnly;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Changing a webhook is editing the webhooks: section of the allowlist file on the machine; the server reads it again on SIGHUP.'**
+  String get webhookSettingsReadOnlyTip;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the webhooks…'**
+  String get webhookSettingsLoading;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Webhooks you may call'**
+  String get webhookSettingsCaption;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'{count} webhooks'**
+  String webhookSettingsCount(int count);
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get webhookSettingsLabel;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'The name the installation gave the webhook.'**
+  String get webhookSettingsLabelTip;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Origin'**
+  String get webhookSettingsOrigin;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Scheme, host and port: an address of this webhook starts with exactly this.'**
+  String get webhookSettingsOriginTip;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Path prefix'**
+  String get webhookSettingsPathPrefix;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'The path of an address of this webhook has to be under this prefix.'**
+  String get webhookSettingsPathPrefixTip;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed headers'**
+  String get webhookSettingsHeaders;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Headers the server adds to every call. Only their names are shown: the values, secrets included, never leave the server.'**
+  String get webhookSettingsHeadersTip;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get webhookSettingsNoHeaders;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'No webhook for you'**
+  String get webhookSettingsEmpty;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever runs this machine lists webhooks in the webhooks: section of the allowlist file, naming who may use each one. Until one names you, a workflow cannot call any address.'**
+  String get webhookSettingsEmptyHelp;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'A workflow step “Call a webhook” sends a POST or a PUT to an address inside one of these entries — the origin exactly, the path under its prefix. Any other address makes the workflow invalid.'**
+  String get webhookSettingsHelpWhat;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'The list shows only the entries that name you. A redirect is followed only to another address of the list, and the fixed headers are not sent after one.'**
+  String get webhookSettingsHelpStates;
+
+  /// Plan 37, F4 — the webhooks list of the email screen
+  ///
+  /// In en, this message translates to:
+  /// **'Every call is written to the audit trail with the entry, the status and the size of the answer — never the body nor a header value.'**
+  String get webhookSettingsHelpNotRecorded;
+
+  /// Plan 37, F4 — the title of the email screen, and its entry in the side menu
+  ///
+  /// In en, this message translates to:
+  /// **'Email and webhooks'**
+  String get mailScreenTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

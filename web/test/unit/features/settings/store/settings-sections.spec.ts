@@ -25,10 +25,12 @@ function aSection(overrides: Partial<SettingsSectionEntry> = {}): SettingsSectio
 }
 
 describe('the sections of the app’s Settings — plan 06, B-31', () => {
-  it('holds Appearance and Workspaces, in that order, and the environment variables last — D-13, S-82', () => {
+  it('holds Appearance and Workspaces, in that order, Email and Webhooks (plan 37, B-15), and the environment variables last — D-13, S-82', () => {
     expect(settingsSections.entries().map((section) => section.id)).toEqual([
       'appearance',
       'workspaces',
+      'mail',
+      'webhooks',
       'environment',
     ]);
   });
@@ -70,6 +72,8 @@ describe('the sections of the app’s Settings — plan 06, B-31', () => {
       'workspaces',
       'editor',
       'terminal',
+      'mail',
+      'webhooks',
       'environment',
     ]);
 
@@ -78,6 +82,8 @@ describe('the sections of the app’s Settings — plan 06, B-31', () => {
     expect(sections.entries().map((section) => section.id)).toEqual([
       'appearance',
       'workspaces',
+      'mail',
+      'webhooks',
       'environment',
     ]);
   });

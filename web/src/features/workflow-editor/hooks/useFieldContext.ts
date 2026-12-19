@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { WorkflowIssue } from '@remote-claude/contracts';
+import type { WorkflowIssue, WorkflowSchedule } from '@remote-claude/contracts';
 
 import { useEngines } from '@/features/session';
 import type { FieldContext } from '../components/fields/FieldEditor';
@@ -27,6 +27,8 @@ export interface FieldContextSource {
    */
   readonly inherits?: 'all' | 'nested';
   readonly errors: readonly WorkflowIssue[];
+  /** When the active version runs next — the top's, for the `cron` of a `schedule` (plan 37, B-16). */
+  readonly schedule?: WorkflowSchedule | null;
   /** Ask the assistant about the field at `path`, named `label`. */
   onAsk?(path: string, label: string): void;
 }
@@ -68,6 +70,7 @@ export function useFieldContext(source: FieldContextSource): FieldContext {
     defaultEngine,
     agentName: (named) => engines.nameOf(named ?? defaultEngine),
     inheritedAt: (path) => inheritedAt(source.inherits, workflow, path),
+    schedule: source.schedule ?? null,
     issuesAt: (path, deep) => [
       ...issues.at(path),
       ...(deep ? issues.under(path).map((each) => each.text) : []),

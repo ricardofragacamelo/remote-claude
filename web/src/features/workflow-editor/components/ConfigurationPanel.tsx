@@ -1,7 +1,11 @@
 import { FileCode2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { WorkflowActionField, WorkflowIssue } from '@remote-claude/contracts';
+import type {
+  WorkflowActionField,
+  WorkflowIssue,
+  WorkflowSchedule,
+} from '@remote-claude/contracts';
 
 import { AccordionSection } from '@/shared/components/AccordionSection';
 import { IconButton } from '@/shared/components/IconButton';
@@ -62,6 +66,8 @@ export interface ConfigurationPanelProps {
   onFix(issue: WorkflowIssue): void;
   /** Ask the assistant about one field of the top, by its path and its label. */
   onAskField?(path: string, label: string): void;
+  /** When the active version runs next, for a `schedule` trigger (plan 37, B-16). */
+  readonly schedule?: WorkflowSchedule | null;
 }
 
 /** The fields of the catalogue grouped by section, the ones no section names in "other". */
@@ -148,6 +154,7 @@ export function ConfigurationPanel(props: ConfigurationPanelProps): React.JSX.El
     workflow: agentOf(values),
     inherits: 'nested',
     errors: props.errors,
+    schedule: props.schedule ?? null,
     ...(props.onAskField === undefined ? {} : { onAsk: props.onAskField }),
   });
   const sections = sectionsOf(props.fields);

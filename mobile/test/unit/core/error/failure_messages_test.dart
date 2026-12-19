@@ -71,6 +71,24 @@ void main() {
     }
   });
 
+  // Plan 37, B-17: the refusals of the test email, in the web's words, in both languages (S-102).
+  test('every refusal of the test email has its own sentence, with what the server said', () {
+    String said(AppLocalizations l10n, String key, [Map<String, String> params = const {}]) =>
+        translateFailure(
+          l10n,
+          ServerFailure(code: 'X', messageKey: key, traceId: 't', params: params),
+        );
+
+    expect(said(en, 'mail.error.notConfigured'), en.mailErrorNotConfigured);
+    expect(said(pt, 'mail.error.noAddress'), pt.mailErrorNoAddress);
+    expect(
+      said(en, 'mail.error.sendFailed', <String, String>{'outcome': 'timeout'}),
+      contains('(timeout)'),
+    );
+    expect(said(pt, 'mail.error.sendFailed'), pt.mailErrorSendFailed(''));
+    expect(en.mailErrorNotConfigured, isNot(en.commonErrorUnexpected));
+  });
+
   // Plan 32, S-05: the refusals of the workflows, said in words in both languages.
   test('every refusal of the workflows has its own sentence, in English and in Portuguese', () {
     final Map<String, String Function(AppLocalizations)> keys =

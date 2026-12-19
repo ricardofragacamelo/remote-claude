@@ -1558,6 +1558,7 @@
           "type": "string",
           "maxLength": 320,
           "default": "me",
+          "x-control": "recipient",
           "description": "`me` — the address the identity provider verified for the owner — or that same address written out. Any other is invalid (plan 37, D-07)."
         },
         "subject": {
@@ -1594,6 +1595,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 2000,
+          "x-control": "webhook",
           "description": "An address inside an entry of the allowlist — the origin exactly, the path under its prefix. Any other is invalid."
         },
         "method": {
