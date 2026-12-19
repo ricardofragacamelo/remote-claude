@@ -445,6 +445,13 @@ function stackPorts(env) {
 }
 
 /**
+ * How long a device suite may run before it is stopped (plan 37, D-65): the whole app suite went past
+ * thirty minutes with plan 37's tests (69 of them, one build), and was stopped mute in its last file.
+ * `run-e2e-local` waits a little longer, so this one stops first and says which test it was on.
+ */
+const DEVICE_SUITE_TIMEOUT_MS = 2_700_000;
+
+/**
  * Runs a device suite, shows everything it printed, and answers an exit code that means something.
  *
  * Read and not only attached: the exit code of a device run is not enough on its own —
@@ -456,7 +463,7 @@ function stackPorts(env) {
  * @returns {number}
  */
 function reported(runner, command, args) {
-  const result = run(command, args, { cwd: mobileDir, timeoutMs: 1_800_000 });
+  const result = run(command, args, { cwd: mobileDir, timeoutMs: DEVICE_SUITE_TIMEOUT_MS });
   line(result.stdout.trimEnd());
   if (result.stderr.trim() !== '') {
     line(result.stderr.trimEnd());

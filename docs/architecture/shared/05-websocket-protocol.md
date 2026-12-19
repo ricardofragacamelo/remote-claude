@@ -1155,7 +1155,10 @@ GET /workflow-runs/run_01J…                     → o registro, na forma do ru
 - **O web assina uma vez só, sem `runId`**, para o app inteiro: uma assinatura por connection é o
   que faz de um buraco no `seq` um frame perdido. Parar antes do `workflow.watching` espera o ack para
   mandar o `workflow.unwatch` — nenhuma assinatura órfã fica no servidor
-  ([32 · D-65](../../plans/32-workflow-engine/decisions.md#f7--web)).
+  ([32 · D-65](../../plans/32-workflow-engine/decisions.md#f7--web)). **Sem replay, o primeiro
+  `workflow.watching` também marca como velho o que a tela leu pela rota**: o que mudou entre a
+  leitura e o ack não tem frame, e o web lê de novo — senão uma execução que falhou nesse intervalo
+  fica "executando" ([37 · D-64](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f5--e2e)).
 
 Nas três pontas na mesma entrega: `commands/workflow-watch`, `commands/workflow-unwatch`,
 `acks/workflow-watching`, os cinco `events/workflow-*` (seis com o `workflow-run-imported` do plano 33, sete com o `workflow-item-updated` do plano 34), as definições `workflow-run-*` (e `workflow-schedule`, `workflow-schedule-miss` do plano 37), o formato

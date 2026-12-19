@@ -1,0 +1,54 @@
+{
+  "id": "37·S-104…S-111",
+  "title": "the mail, the webhook and the schedule of the workflows, through the browser, against the doubles of the stack: the test email reaching the double with the realm's address and the wait of a second one; a run mailed with its content, sanitised and attached; a summary mailed without include content and a call outside the allowlist saved as invalid, with the reason; a refused mail retried and another ignored; a call carrying its secret header and its key, a redirect inside the list followed and one outside it answered; the webhooks listed without a header value; a scheduled time that fires once, and one that passed with the server off, missed on the screen and in the centre",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "address": "dev@remote-claude.local",
+    "mail": {
+      "path": "/settings/mail",
+      "title": "Email",
+      "on": "On",
+      "testSend": "Send a test email",
+      "testWait": "^Again in \\d+ s$",
+      "testSent": "The server took the test email to {{address}}. It should arrive in a moment — look in the spam folder too.",
+      "testRateLimited": "^One test every 30 seconds\\. Again in \\d+ s\\.$",
+      "testSubject": "Subject: Test mail from remote-claude"
+    },
+    "webhook": {
+      "path": "/settings/webhooks",
+      "caption": "Webhooks you may call",
+      "label": "E2E receiver",
+      "pathPrefix": "/hooks/",
+      "header": "X-E2E-Secret",
+      "secret": "e2e-webhook-double-secret"
+    },
+    "invalid": {
+      "why": "See errors",
+      "contentWithoutOptIn": "steps.work.output.summary is what a session or another service wrote (summary).",
+      "webhookNotAllowed": "https://example.com/hooks/build is not inside a webhook the installation lists for you."
+    },
+    "run": {
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "errorsTab": "Errors",
+      "refused": "Email: the server refused it",
+      "retry": "Retry",
+      "ignoreAndContinue": "Ignore and continue"
+    },
+    "schedule": {
+      "screen": "Workflows",
+      "column": "Schedule",
+      "last": "^Last: ",
+      "neverFired": "Has not run on schedule yet",
+      "missed": "Missed: 1",
+      "missedTitle": "Times that did not run",
+      "backendDown": "The server was off"
+    },
+    "centre": {
+      "button": "^Notifications: \\d+ unread$",
+      "title": "Notifications",
+      "list": "Notifications, newest first",
+      "backendDown": "Every morning: scheduled times skipped while the server was off"
+    }
+  }
+}

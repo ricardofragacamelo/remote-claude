@@ -1,0 +1,12 @@
+# A call to the receiver of the run (plan 37, S-108): its address is the entry of the allowlist the
+# stack wrote, filled in as `__WEBHOOK__`; the answer's status said by the notice after it.
+format: remote-claude/workflow@1
+name: Call the receiver
+trigger: { on: manual }
+steps:
+  hook:
+    action: webhook.call
+    url: '__WEBHOOK__/hooks/build'
+    body: '{"run": "{{ run.id }}"}'
+    next: [{ goto: tell }]
+  tell: { action: notify, message: 'The receiver answered {{ steps.hook.output.status }}.' }

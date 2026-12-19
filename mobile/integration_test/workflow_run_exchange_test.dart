@@ -71,15 +71,23 @@ void main() {
     return (app, door, sharer);
   }
 
-  /// The runs screen, from the side menu, once it lists [name].
+  /// The runs screen, from the side menu, once it lists [name] — scrolled to it: the list builds only
+  /// the rows near the screen, and an imported run keeps the date it started on, so it sorts below
+  /// every run of the suite (plan 37, D-66).
   Future<void> theRuns(WidgetTester tester, AppLocalizations l10n, String name) async {
     await fromTheSideMenu(tester, l10n, l10n.workflowsMenuEntry);
     await toTheRuns(tester, l10n);
-    await pumpUntil(
-      tester,
-      () => find.widgetWithText(ListTile, name).evaluate().isNotEmpty,
-      what: () => '"$name" in the runs',
-    );
+    final Finder rows = find.byType(ListTile);
+    await pumpUntil(tester, () => rows.evaluate().isNotEmpty, what: () => 'the runs listed');
+    final Finder list = find.ancestor(of: rows.first, matching: find.byType(Scrollable)).first;
+    final Finder named = find.widgetWithText(ListTile, name);
+    for (int drags = 0; named.evaluate().isEmpty && drags < 40; drags += 1) {
+      await tester.drag(list, const Offset(0, -200));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(named, findsWidgets, reason: '"$name" in the runs');
+    // The first that says [name]: several runs of one example are the same row, the newest on top.
+    await tester.ensureVisible(named.first);
     // The list may be there while the screen still slides in: a tap now lands where the row was
     // going to be. `pumpAndSettle` is not used — the socket keeps the screen from settling.
     await tester.pump(const Duration(seconds: 1));

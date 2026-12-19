@@ -164,7 +164,7 @@ describe('the panel of a run with batches — plan 34, B-31', () => {
     await waitFor(() => {
       expect(watch.asked()).toBe(true);
     });
-    watch.watching();
+    await watch.watching();
     watch.itemUpdated(RUN, aBatch(1, { status: 'done', startedAt: STARTED, finishedAt: ENDED }));
     expect(
       await screen.findByText(t('workflow.batches.progress', { done: 2, total: 3 })),

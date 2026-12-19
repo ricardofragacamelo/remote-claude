@@ -66,7 +66,9 @@ const EVENTS = new Set([
 /**
  * Watches every run of the caller on the socket — **one** watch for the whole app: the `seq` of the
  * workflow watches is the connection's, so one watch is how a hole in it means a lost frame (S-186).
- * No replay: a watch taken again — the socket came back — says what is open is stale (S-157).
+ * No replay: a watch taken again — the socket came back — says what is open is stale (S-157); and so
+ * does the first one, since the screens read the runs by their routes before it existed — a run that
+ * moved in between would otherwise stay as read (plan 37, D-64).
  *
  * @returns what stops watching
  */
@@ -79,6 +81,7 @@ export function watchWorkflows(
       open: 'workflow.watch',
       close: 'workflow.unwatch',
       idField: 'watchId',
+      staleOnOpen: true,
       acknowledgement: (frame) =>
         isWorkflowWatchingPayload(frame.payload) ? frame.payload.watchId : null,
       eventOf: (frame) => {

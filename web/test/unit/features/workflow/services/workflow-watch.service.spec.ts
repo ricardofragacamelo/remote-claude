@@ -30,11 +30,12 @@ function acknowledge(transport: FakeSubscriptionTransport, watchId: string): voi
   });
 }
 
-/** A watch that is up, under [watchId]. */
+/** A watch that is up, under [watchId] — the reading again its opening asked for already heard. */
 function aWatching(watchId = 'w1') {
   const watch = aWatch();
   watch.transport.move('ready');
   acknowledge(watch.transport, watchId);
+  watch.listener.onStale.mockClear();
   return watch;
 }
 
@@ -79,7 +80,19 @@ describe('watching the runs — B-30, B-35', () => {
     expect(listener.onRemediation).toHaveBeenCalledWith('r1', aRemediation());
     expect(listener.onDefinition).toHaveBeenCalledTimes(1);
     expect(listener.onDefinition).toHaveBeenCalledWith(expect.anything());
+    // Only the opening's own reading again: every frame came in order.
+    expect(listener.onStale).toHaveBeenCalledTimes(1);
+  });
+
+  it('says what is open is stale once its first watch is acknowledged — what the screens read before it may have moved (plan 37, D-64)', () => {
+    const { transport, listener } = aWatch();
+    transport.move('ready');
     expect(listener.onStale).not.toHaveBeenCalled();
+
+    acknowledge(transport, 'w1');
+
+    expect(listener.onStale).toHaveBeenCalledTimes(1);
+    expect(listener.onRun).not.toHaveBeenCalled();
   });
 
   it('hands on a batch added or moved — plan 34, B-09, S-181', () => {
@@ -164,10 +177,11 @@ describe('watching the runs — B-30, B-35', () => {
     transport.receive(runUpdated(1, 'w9'));
 
     expect(listener.onRun).not.toHaveBeenCalled();
+    expect(listener.onStale).not.toHaveBeenCalled();
     acknowledge(transport, 'w1');
     transport.receive(runUpdated(1));
     expect(listener.onRun).toHaveBeenCalledTimes(1);
-    expect(listener.onStale).not.toHaveBeenCalled();
+    expect(listener.onStale).toHaveBeenCalledTimes(1);
   });
 
   it('says what is open is stale on a hole in the seq, and goes on from there — S-186', () => {

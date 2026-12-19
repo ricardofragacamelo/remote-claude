@@ -37,6 +37,11 @@ regexes = [
   # 37, F2 (S-46, S-47): the value of a webhook header kept in a file, asserted to reach the call and
   # never the log, an error, the trail or an export. A marker, not a credential of anything.
   '''rc-test-webhook-secret-000[01]''',
+  # scripts/lib/stack.mjs, e2e/scenarios/workflow-mail-webhook-schedule.json — plan 37, B-18 (R-09):
+  # the password of the SMTP double and the secret header of the webhook receiver the scripted backend
+  # of an e2e run serves on loopback. Written to files of mode 600 for one run; credentials of nothing.
+  '''e2e-smtp-double-password''',
+  '''e2e-webhook-double-secret''',
   # e2e/scenarios/diagnostics.json — plan 18, B-32 (S-117): the two credentials a person types through
   # the screens — a bearer token in the command of the rules test, and a JWT pasted into a prompt —, to
   # prove neither reaches the logs screen, the chain of a trace nor the export. Hand-made: the token is

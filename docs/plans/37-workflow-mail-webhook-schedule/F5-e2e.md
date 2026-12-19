@@ -40,6 +40,16 @@ Erros: `data-testid="delivery-failure"` ("{canal}: {resultado}") e os botões
 `'remedy-retry'`, `'remedy-ignoreAndContinue'`. O app mostra os horários no fuso do aparelho
 ([D-59](decisions.md#f4--clientes)).
 
+**Na execução (2026-12-19):** os dublês vivem no processo do backend roteirizado, ligados pelas portas
+que o runner escolhe ([D-61](decisions.md#f5--e2e)); o helper da D-18 é a porta `/e2e/schedules`, a
+mesma para as duas suítes, gravando o horário em milissegundos ([D-62](decisions.md#f5--e2e)); o
+intervalo é 1 s na stack principal e 5 min na de limites, e a allowlist ganha `webhooks:` antes do boot,
+sem `SIGHUP` ([D-63](decisions.md#f5--e2e)). O e2e achou um bug do web — a execução que muda entre a
+leitura da tela e o primeiro `workflow.watching` ficava como lida —, corrigido ([D-64](decisions.md#f5--e2e)).
+Arquivos: `backend/test/e2e/{mail-provider-double,webhook-receiver-double,schedules-door}.ts`,
+`e2e/fixtures/delivery.ts`, `e2e/specs/workflow-mail-webhook-schedule.spec.ts`,
+`mobile/integration_test/mail_webhook_schedule_test.dart` e `support/delivery_door.dart`.
+
 ---
 
 ## Tarefas
@@ -47,7 +57,7 @@ Erros: `data-testid="delivery-failure"` ("{canal}: {resultado}") e os botões
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-18 — Dublês no stack 🔲
+### B-18 — Dublês no stack ✅
 
 Em `scripts/lib/stack.mjs`, ao lado do `pushProviderDouble`:
 
@@ -66,7 +76,7 @@ Em `scripts/lib/stack.mjs`, ao lado do `pushProviderDouble`:
   a senha do dublê vai em arquivo, nunca na linha de comando;
 - senha do SMTP e segredo do webhook do dublê na allowlist do gitleaks, no mesmo commit (R-09).
 
-### B-19 — E2E do web 🔲
+### B-19 — E2E do web ✅
 
 `e2e/specs/workflow-mail-webhook-schedule.spec.ts`, importando os workflows pelo caminho do
 [plano 32](../32-workflow-engine/README.md) (sem editor):
@@ -87,7 +97,7 @@ Em `scripts/lib/stack.mjs`, ao lado do `pushProviderDouble`:
 - as seções Email e Webhooks entram no cenário `e2e/scenarios/page-never-scrolls.json` e a página não
   rola com elas abertas (regra 15 do AGENTS).
 
-### B-20 — E2E do app 🔲
+### B-20 — E2E do app ✅
 
 No e2e do app (`pnpm test:e2e:mobile`):
 

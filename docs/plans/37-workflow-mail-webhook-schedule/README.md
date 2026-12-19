@@ -113,7 +113,7 @@ entre si; a F4 depende das três.
 | F2 | [Webhook](F2-webhook.md) | allowlist com segredos, `WebhookCaller` endurecido, `webhook.call` | B-08…B-10 | ✅ |
 | F3 | [Agendamento](F3-schedule.md) | cron e fuso, horários gravados, o job, horário perdido | B-11…B-14 | ✅ |
 | F4 | [Clientes](F4-clients.md) | Configurações → Email e Webhooks, horário na tela do workflow, remediações, no web e no app | B-15…B-17 | ✅ |
-| F5 | [E2E](F5-e2e.md) | dublês no stack, e tudo acima pela porta do usuário, no web e no app | B-18…B-20 | 🔲 |
+| F5 | [E2E](F5-e2e.md) | dublês no stack, e tudo acima pela porta do usuário, no web e no app | B-18…B-20 | ✅ |
 
 Legenda: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada
 

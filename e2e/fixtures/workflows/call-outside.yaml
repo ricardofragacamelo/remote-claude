@@ -1,0 +1,9 @@
+# A call to an address no entry of the allowlist covers (plan 37, S-109): saved, and invalid with the
+# reason at the field. Read, never run.
+format: remote-claude/workflow@1
+name: Call outside
+trigger: { on: manual }
+steps:
+  hook:
+    action: webhook.call
+    url: 'https://example.com/hooks/build'

@@ -46,12 +46,7 @@ void main() {
   /// The workflows screen, from the side menu, once it shows [name].
   Future<void> theWorkflows(WidgetTester tester, AppLocalizations l10n, String name) async {
     await fromTheSideMenu(tester, l10n, l10n.workflowsMenuEntry);
-    final Finder row = find.widgetWithText(ListTile, name);
-    await pumpUntil(
-      tester,
-      () => row.evaluate().isNotEmpty,
-      what: () => '"$name" on the workflows screen',
-    );
+    await rowOnScreen(tester, name, '"$name" on the workflows screen');
   }
 
   /// The sheet of [name], opened from its row, once it offers what it read from the server.

@@ -5,7 +5,7 @@ import type { NumberedStream } from '@/shared/api/numbered-stream';
 import { FakeSubscriptionTransport } from '../../../support/fake-subscription-transport';
 
 /** A stream whose answer is a `ticked` frame carrying `{ id }`, and whose events are `tick`. */
-function aStream(transport = new FakeSubscriptionTransport()) {
+function aStream(transport = new FakeSubscriptionTransport(), staleOnOpen?: boolean) {
   const heard = { onEvent: vi.fn(), onStale: vi.fn() };
   const stream: NumberedStream = {
     open: 'tick.follow',
@@ -15,6 +15,7 @@ function aStream(transport = new FakeSubscriptionTransport()) {
       frame.type === 'ticked' ? ((frame.payload as { id: string }).id ?? null) : null,
     eventOf: (frame) => (frame.type === 'tick' ? (frame.payload as { id: string }).id : null),
     ...heard,
+    ...(staleOnOpen === undefined ? {} : { staleOnOpen }),
   };
   const stop = openNumberedStream(stream, transport);
   return { transport, heard, stop };
@@ -42,6 +43,22 @@ describe('a numbered stream of the socket — plan 31 D-03, plan 32 B-35', () =>
     expect(transport.sentOf('tick.follow')).toHaveLength(1);
     expect(heard.onEvent).toHaveBeenCalledTimes(1);
     expect(heard.onStale).not.toHaveBeenCalled();
+  });
+
+  it('says it is stale at its first answer too when asked to — what was read before it may have moved (plan 37, D-64)', () => {
+    const { transport, heard } = aStream(new FakeSubscriptionTransport(), true);
+    transport.move('ready');
+    expect(heard.onStale).not.toHaveBeenCalled();
+
+    answer(transport, 's1');
+    expect(heard.onStale).toHaveBeenCalledTimes(1);
+    transport.receive(tick(1));
+    expect(heard.onEvent).toHaveBeenCalledTimes(1);
+
+    transport.move('closed');
+    transport.move('ready');
+    answer(transport, 's2');
+    expect(heard.onStale).toHaveBeenCalledTimes(2);
   });
 
   it('says it is stale on a hole in the numbering, and on an answer to a stream asked again', () => {

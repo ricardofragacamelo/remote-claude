@@ -79,7 +79,7 @@ describe('the workflows running, in the status bar', () => {
     await waitFor(() => {
       expect(watch.asked()).toBe(true);
     });
-    watch.watching();
+    await watch.watching();
     watch.itemUpdated('run-1', aBatch(1, { status: 'done' }));
     await waitFor(() => {
       expect(screen.getByRole('button', { name })).toHaveTextContent(
@@ -113,13 +113,15 @@ describe('the workflows running, in the status bar', () => {
     await waitFor(() => {
       expect(watch.asked()).toBe(true);
     });
-    watch.watching();
+    await watch.watching();
     watch.runUpdated(aRunSummary('run-1', { status: 'succeeded' }));
 
     await waitFor(() => {
       expect(screen.queryByRole('button', { name })).toBeNull();
     });
-    expect(backend.listReads()).toHaveLength(1);
+    // The first read, and the one the opening of the watch asks for (plan 37, D-64) — the end of the
+    // run itself comes by the event, never by reading again.
+    expect(backend.listReads()).toHaveLength(2);
   });
 
   it('shows nothing while the runs are read, or when they could not be', async () => {

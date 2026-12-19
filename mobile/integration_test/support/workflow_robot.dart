@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:remote_claude/l10n/generated/app_localizations.dart';
 
 import 'e2e_environment.dart';
+import 'side_menu_robot.dart';
 import 'signed_in_app.dart';
 
 /// From the workflows screen to its runs, once the button is there — the screen may still be
@@ -40,3 +41,24 @@ Future<void> runUntil(
   timeout: timeout,
   what: () => 'the run saying "$status"',
 );
+
+/// From the side menu to the run of the workflow [name] in the list of runs, on its screen once it
+/// says [status].
+Future<void> theRunFromTheList(
+  WidgetTester tester,
+  AppLocalizations l10n,
+  String name,
+  String status,
+) async {
+  await fromTheSideMenu(tester, l10n, l10n.workflowsMenuEntry);
+  await toTheRuns(tester, l10n);
+  await tapOnScreen(tester, (await rowOnScreen(tester, name, 'the run in the list')).first);
+  await runUntil(tester, l10n, status);
+}
+
+/// The rows that say [name], once there is one — [what] names it in the failure.
+Future<Finder> rowOnScreen(WidgetTester tester, String name, String what) async {
+  final Finder row = find.widgetWithText(ListTile, name);
+  await pumpUntil(tester, () => row.evaluate().isNotEmpty, what: () => what);
+  return row;
+}

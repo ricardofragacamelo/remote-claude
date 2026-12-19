@@ -1,0 +1,7 @@
+# A schedule whose next time is far (plan 37, S-110…S-112): the suite makes a time come due by
+# writing it in the past (D-18), and only that time is due — two at once would be missed.
+format: remote-claude/workflow@1
+name: Every morning
+trigger: { on: schedule, cron: '0 9 * * *' }
+steps:
+  tell: { action: notify, message: Good morning. }

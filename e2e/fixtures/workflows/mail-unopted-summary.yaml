@@ -1,0 +1,16 @@
+# What a session wrote, mailed without "include content" (plan 37, S-106): saved, and invalid with the
+# reason at the field. Read, never run.
+format: remote-claude/workflow@1
+name: Mail the summary
+trigger: { on: manual }
+steps:
+  work:
+    action: session.start
+    workspace: '__FOLDER__'
+    permissions: rules-only
+    prompt: Sum the week up.
+    next: [{ goto: mail }]
+  mail:
+    action: email.send
+    subject: The week
+    body: 'Done: {{ steps.work.output.summary }}'

@@ -23,6 +23,12 @@ export interface NumberedStream {
   onEvent(frame: Envelope): void;
   /** A frame was lost, or the stream was asked again: read again what is shown. */
   onStale(): void;
+  /**
+   * Whether the **first** opening says what is shown is stale too — for screens that read by their
+   * route before the stream existed: a change between that read and the opening has no frame, and
+   * without this it is never heard (plan 37, F5 — a run that failed in that gap stayed "running").
+   */
+  readonly staleOnOpen?: boolean;
   /** What the opening command carries — the conversation a watch is of (plan 39, B-17). */
   readonly payload?: Readonly<Record<string, unknown>>;
   /** The server refused to open it — what it watches is gone: nothing is asked again (S-87). */
@@ -74,7 +80,7 @@ export function openNumberedStream(
     }
     asked = null;
     id = given;
-    if (openedBefore) {
+    if (openedBefore || stream.staleOnOpen === true) {
       stream.onStale();
     }
     openedBefore = true;

@@ -21,7 +21,16 @@ import { FailFirstPushSender } from '../fakes/fail-first-push';
 import { conversationsElsewhere, ELSEWHERE_PATH } from './conversations-elsewhere';
 import { DECISIONS_DOOR_PATH, decisionsDoor } from './decisions-door';
 import { DIAGNOSTICS_DOOR_PATH, diagnosticsDoor } from './diagnostics-door';
+import { MAIL_DOUBLE_PATH, mailProviderDouble, stackLogin } from './mail-provider-double';
 import { PUSH_PROVIDER_PATH, pushProviderDouble } from './push-provider-double';
+import { SCHEDULES_DOOR_PATH, schedulesDoor } from './schedules-door';
+import { WEBHOOK_RECEIVER_PATH, webhookReceiverDouble } from './webhook-receiver-double';
+
+/** The port a double of the run listens on, from [name] — `null` when the stack gave it none. */
+function doublePort(name: string): number | null {
+  const value = Number(process.env[name] ?? '');
+  return Number.isInteger(value) && value > 0 ? value : null;
+}
 
 /**
  * The product, with a scripted Agent SDK behind it.
@@ -96,6 +105,19 @@ async function bootstrap(): Promise<void> {
   // The opener of plan 31's suite (B-20, B-21, D-35): decisions opened by `OpenDecisionUseCase`, the
   // door the workflow of plan 32 will come in by — no workflow opens one yet.
   app.use(DECISIONS_DOOR_PATH, decisionsDoor(app));
+  // The doubles of plan 37's suite (B-18), on the ports the stack chose — only the main backend of a
+  // run is given them; the limits backend, over the same database, sends its mail to this one's.
+  const logger = app.get<Logger>(LOGGER);
+  const mailPort = doublePort('RC_E2E_MAIL_DOUBLE_PORT');
+  if (mailPort !== null) {
+    app.use(MAIL_DOUBLE_PATH, await mailProviderDouble(mailPort, stackLogin(process.env), logger));
+  }
+  const receiverPort = doublePort('RC_E2E_WEBHOOK_RECEIVER_PORT');
+  if (receiverPort !== null) {
+    app.use(WEBHOOK_RECEIVER_PATH, await webhookReceiverDouble(receiverPort, logger));
+  }
+  // The helper of D-18: a scheduled time written in the past, for the short tick to find (B-18).
+  app.use(SCHEDULES_DOOR_PATH, schedulesDoor(app));
 
   await listen(app, port, ALL_INTERFACES);
 }

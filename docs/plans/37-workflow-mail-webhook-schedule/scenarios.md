@@ -208,15 +208,15 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-104 | web: o email de teste chega ao dublê de SMTP com o endereço do usuário do realm; o segundo clique em menos de 30 s mostra a espera | eq | e2e | — | B-19 | ⬜ |
-| S-105 | web: workflow `manual` com `email.send` e `includeContent` → o dublê recebe o HTML sanitizado, a parte em texto e o anexo `.md` | eq | e2e | — | B-19 | ⬜ |
-| S-106 | web: importar um workflow com `summary` interpolado sem `includeContent` mostra o workflow inválido com o motivo | err | e2e | — | B-19 | ⬜ |
-| S-107 | web: dublê recusando → `deliveryFailed`; dublê de volta, `retry` entrega; noutra execução, `ignoreAndContinue` segue para o próximo passo | est | e2e | — | B-19 | ⬜ |
-| S-108 | web: `webhook.call` → o receptor recebe corpo, cabeçalho secreto e `Idempotency-Key`; o `302` do receptor para um caminho listado é seguido, e o para fora da lista volta como resposta | eq | e2e | — | B-19 | ⬜ |
-| S-109 | web: workflow com URL fora da lista importa como inválido; Configurações → Webhooks lista a entrada sem valor de cabeçalho | err | e2e | — | B-19 | ⬜ |
-| S-110 | web: horário semeado no passado → uma execução, só uma, com `trigger: schedule`, mesmo com o job passando duas vezes | idem | e2e | — | B-19 | ⬜ |
-| S-111 | web: `last_evaluated_at` antigo semeado → um perdido com o motivo na tela do workflow e uma entrada na central | est | e2e | — | B-19 | ⬜ |
-| S-112 | app: o próximo horário e o perdido aparecem na lista de workflows | eq | e2e | — | B-20 | ⬜ |
-| S-113 | app: execução com `deliveryFailed` mostra as remediações, e `retry` com o dublê de volta conclui | est | e2e | — | B-20 | ⬜ |
-| S-114 | app: Configurações mostra o endereço em uso e manda o email de teste, que chega ao dublê | eq | e2e | — | B-20 | ⬜ |
-| S-117 | web: Configurações → Email e Webhooks entram em `e2e/scenarios/page-never-scrolls.json`, e a página não rola com elas abertas, no desktop e no celular (regra 15 do AGENTS) | eq | e2e | — | B-19 | ⬜ |
+| S-104 | web: o email de teste chega ao dublê de SMTP com o endereço do usuário do realm; o segundo clique em menos de 30 s mostra a espera | eq | e2e | — | B-19 | ✅ |
+| S-105 | web: workflow `manual` com `email.send` e `includeContent` → o dublê recebe o HTML sanitizado, a parte em texto e o anexo `.md` | eq | e2e | — | B-19 | ✅ |
+| S-106 | web: importar um workflow com `summary` interpolado sem `includeContent` mostra o workflow inválido com o motivo | err | e2e | — | B-19 | ✅ |
+| S-107 | web: dublê recusando → `deliveryFailed`; dublê de volta, `retry` entrega; noutra execução, `ignoreAndContinue` segue para o próximo passo | est | e2e | — | B-19 | ✅ |
+| S-108 | web: `webhook.call` → o receptor recebe corpo, cabeçalho secreto e `Idempotency-Key`; o `302` do receptor para um caminho listado é seguido, e o para fora da lista volta como resposta | eq | e2e | — | B-19 | ✅ |
+| S-109 | web: workflow com URL fora da lista importa como inválido; Configurações → Webhooks lista a entrada sem valor de cabeçalho | err | e2e | — | B-19 | ✅ |
+| S-110 | web: horário semeado no passado → uma execução, só uma, com `trigger: schedule`, mesmo com o job passando duas vezes | idem | e2e | — | B-19 | ✅ |
+| S-111 | web: `last_evaluated_at` antigo semeado → um perdido com o motivo na tela do workflow e uma entrada na central | est | e2e | — | B-19 | ✅ |
+| S-112 | app: o próximo horário e o perdido aparecem na lista de workflows | eq | e2e | — | B-20 | ✅ |
+| S-113 | app: execução com `deliveryFailed` mostra as remediações, e `retry` com o dublê de volta conclui | est | e2e | — | B-20 | ✅ |
+| S-114 | app: Configurações mostra o endereço em uso e manda o email de teste, que chega ao dublê | eq | e2e | — | B-20 | ✅ |
+| S-117 | web: Configurações → Email e Webhooks entram em `e2e/scenarios/page-never-scrolls.json`, e a página não rola com elas abertas, no desktop e no celular (regra 15 do AGENTS) | eq | e2e | — | B-19 | ✅ |

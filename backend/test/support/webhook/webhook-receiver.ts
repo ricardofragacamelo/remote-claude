@@ -30,10 +30,11 @@ export interface WebhookReceiver {
 }
 
 /**
- * An HTTP server on 127.0.0.1 and a free port that records every request and answers what a test
- * queued (plan 37, B-09, S-58) — the destination of a `webhook.call` through the real network stack.
+ * An HTTP server on 127.0.0.1 that records every request and answers what a test queued (plan 37,
+ * B-09, S-58) — the destination of a `webhook.call` through the real network stack. On a free port,
+ * or on the one the e2e stack chose for it (B-18).
  */
-export async function startWebhookReceiver(): Promise<WebhookReceiver> {
+export async function startWebhookReceiver(port = 0): Promise<WebhookReceiver> {
   const received: ReceivedCall[] = [];
   const answers: ReceiverAnswer[] = [];
   const server: Server = createServer((request, response) => {
@@ -54,12 +55,12 @@ export async function startWebhookReceiver(): Promise<WebhookReceiver> {
     });
   });
   await new Promise<void>((resolve) => {
-    server.listen(0, '127.0.0.1', resolve);
+    server.listen(port, '127.0.0.1', resolve);
   });
-  const { port } = server.address() as AddressInfo;
+  const bound = (server.address() as AddressInfo).port;
   return {
-    origin: `http://127.0.0.1:${String(port)}`,
-    port,
+    origin: `http://127.0.0.1:${String(bound)}`,
+    port: bound,
     received,
     answers,
     stop: () =>

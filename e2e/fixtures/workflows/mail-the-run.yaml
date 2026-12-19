@@ -1,0 +1,14 @@
+# The run mailed to its owner, with what it did in the body and attached (plan 37, S-105, S-107, S-113):
+# the Markdown of the body rendered and sanitised — the script never reaches the HTML —, and a notice
+# after it, the step a mail that is ignored goes on to.
+format: remote-claude/workflow@1
+name: Mail the run
+trigger: { on: manual }
+steps:
+  mail:
+    action: email.send
+    subject: 'Run {{ run.id }}'
+    body: "**Done** here. <script>alert('mail')</script> [The notes](https://example.com/notes)"
+    includeContent: true
+    next: [{ goto: tell }]
+  tell: { action: notify, message: The run was mailed. }

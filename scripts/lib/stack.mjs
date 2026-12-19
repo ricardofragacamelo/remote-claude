@@ -231,6 +231,7 @@ export const E2E_POSTGRES = {
  * @property {string} RC_AUDIT_RETENTION_DAYS
  * @property {string} RC_AUDIT_PURGE_INTERVAL_MS
  * @property {string} RC_DECISION_TICK_MS
+ * @property {string} RC_WORKFLOW_SCHEDULE_TICK_MS
  * @property {string} RC_WORKFLOW_RUN_EXPORT_MAX_RUNS
  * @property {string} [CLAUDE_CONFIG_DIR]
  */
@@ -476,6 +477,11 @@ export function ephemeralEnvironment(ports, options = {}) {
     // Every five seconds, not every minute: the spec of the deadline (plan 31, S-97) waits for a pass
     // with the screen open. The limits stack, over the same database, has the two jobs off.
     RC_DECISION_TICK_MS: '5000',
+
+    // The floor (plan 37, D-18): a scheduled time the suite writes in the past (the schedules door of
+    // the scripted backend) is found within a second, and a row unlooked-at for an hour is far past
+    // the three passes and a minute that make a time missed. The limits stack looks at its ceiling.
+    RC_WORKFLOW_SCHEDULE_TICK_MS: '1000',
   };
 }
 
@@ -513,7 +519,21 @@ export const LIMITS_STACK = {
   // Off: the main stack's backend owns the deadlines of the shared database. A pass here would close a
   // decision and announce it on this backend's bus, which no screen of the suite follows (31 · D-37).
   RC_DECISION_TICK_MS: 'off',
+  // At its ceiling (plan 37, D-63): the main stack's backend owns the schedules of the shared database.
+  // The variable has no `off`; five minutes between passes leaves a seeded time to the main one's
+  // pass of every second, and the key of the trigger keeps a time from firing twice whichever looks.
+  RC_WORKFLOW_SCHEDULE_TICK_MS: '300000',
 };
+
+/**
+ * What the limits backend is started with on top of {@link limitsEnvironment} in a run with the
+ * doubles of plan 37 (B-18): no double of its own — the main backend hosts them on their ports, and a
+ * second one listening there would not start. Its mail still goes to the main one's double.
+ */
+export const NO_DELIVERY_DOUBLES = Object.freeze({
+  RC_E2E_MAIL_DOUBLE_PORT: '',
+  RC_E2E_WEBHOOK_RECEIVER_PORT: '',
+});
 
 /**
  * The two ports of the limits stack — its backend and its web. PostgreSQL and Keycloak are the
@@ -1106,15 +1126,21 @@ export function e2eAllowlistFile(ports) {
 
 /**
  * A run's allowlist: the shipped file as it is, the terminal section after it, and the run's
- * marketplaces (plan 29, B-10), when it has any.
+ * marketplaces (plan 29, B-10) and webhooks (plan 37, B-18), when it has any.
  *
  * @param {string} shipped the text of infra/workspace-allowlist.yaml
  * @param {readonly string[]} [users]
  * @param {readonly { name: string, url: string }[]} [marketplaces]
+ * @param {readonly E2eWebhookEntry[]} [webhooks]
  * @returns {string}
  */
-export function e2eAllowlistText(shipped, users = E2E_TERMINAL_USERS, marketplaces = []) {
-  return `${shipped.trimEnd()}\n\n# Generated for one e2e run (plan 12, B-23) — the terminal on for \`dev\` only.\nterminal:\n  users:\n${users.map((user) => `    - ${user}`).join('\n')}\n${marketplacesSection(marketplaces)}`;
+export function e2eAllowlistText(
+  shipped,
+  users = E2E_TERMINAL_USERS,
+  marketplaces = [],
+  webhooks = [],
+) {
+  return `${shipped.trimEnd()}\n\n# Generated for one e2e run (plan 12, B-23) — the terminal on for \`dev\` only.\nterminal:\n  users:\n${users.map((user) => `    - ${user}`).join('\n')}\n${marketplacesSection(marketplaces)}${webhooksSection(webhooks)}`;
 }
 
 /**
@@ -1123,11 +1149,22 @@ export function e2eAllowlistText(shipped, users = E2E_TERMINAL_USERS, marketplac
  * @param {string} file where {@link e2eAllowlistFile} says
  * @param {string} [shippedFile]
  * @param {readonly { name: string, url: string }[]} [marketplaces] the run's own (plan 29, B-10)
+ * @param {readonly E2eWebhookEntry[]} [webhooks] the run's receiver (plan 37, B-18)
  */
-export function writeE2eAllowlist(file, shippedFile = ALLOWLIST_FILE, marketplaces = []) {
+export function writeE2eAllowlist(
+  file,
+  shippedFile = ALLOWLIST_FILE,
+  marketplaces = [],
+  webhooks = [],
+) {
   fs.writeFileSync(
     file,
-    e2eAllowlistText(fs.readFileSync(shippedFile, 'utf8'), E2E_TERMINAL_USERS, marketplaces),
+    e2eAllowlistText(
+      fs.readFileSync(shippedFile, 'utf8'),
+      E2E_TERMINAL_USERS,
+      marketplaces,
+      webhooks,
+    ),
   );
 }
 
@@ -1312,6 +1349,121 @@ export function pushProviderDouble(backendPort, dir = os.tmpdir()) {
     RC_PUSH_CREDENTIALS_FILE: file,
     RC_PUSH_SCOPE: `${provider}/scope`,
   };
+}
+
+/**
+ * The login of the SMTP double (plan 37, B-18) — a fake, for a server that exists only in the scripted
+ * backend of a run, on loopback. The password reaches the backend as a **file**, never on a command
+ * line (`NEVER_ON_COMMAND_LINE`); `.gitleaks.toml` allows the literal.
+ */
+export const E2E_SMTP_LOGIN = Object.freeze({
+  user: 'e2e-mail',
+  password: 'e2e-smtp-double-password',
+});
+
+/** The sender of every mail of a run. */
+export const E2E_MAIL_FROM = 'Workflows <workflows@remote-claude.test>';
+
+/**
+ * The mail settings of a run that is not live (plan 37, B-18): the installation's SMTP server is the
+ * double the scripted backend serves in its own process on `smtpPort` (`RC_E2E_MAIL_DOUBLE_PORT`),
+ * `none` on loopback, with a login whose password is in a file of mode `600`. The `RC_MAIL_*` reach
+ * the backend by `--set` (`computedSettings`), so a server stored on the settings screen never wins
+ * over the double; the password file's path is not a secret, its contents are.
+ *
+ * @param {number} smtpPort a free port of this run
+ * @param {string} [dir] where the password file goes
+ * @returns {{ RC_MAIL_SMTP_HOST: string, RC_MAIL_SMTP_PORT: string, RC_MAIL_SMTP_SECURITY: string,
+ *   RC_MAIL_SMTP_USER: string, RC_MAIL_SMTP_PASSWORD_FILE: string, RC_MAIL_FROM: string,
+ *   RC_E2E_MAIL_DOUBLE_PORT: string }}
+ */
+export function mailProviderDouble(smtpPort, dir = os.tmpdir()) {
+  const file = path.join(dir, `remote-claude-e2e-smtp-password-${String(smtpPort)}`);
+  fs.writeFileSync(file, `${E2E_SMTP_LOGIN.password}\n`, { mode: 0o600 });
+
+  return {
+    RC_MAIL_SMTP_HOST: '127.0.0.1',
+    RC_MAIL_SMTP_PORT: String(smtpPort),
+    RC_MAIL_SMTP_SECURITY: 'none',
+    RC_MAIL_SMTP_USER: E2E_SMTP_LOGIN.user,
+    RC_MAIL_SMTP_PASSWORD_FILE: file,
+    RC_MAIL_FROM: E2E_MAIL_FROM,
+    RC_E2E_MAIL_DOUBLE_PORT: String(smtpPort),
+  };
+}
+
+/**
+ * The webhook of a run (plan 37, B-18): the receiver the scripted backend serves on loopback, listed
+ * for the realm's two users with one fixed header read from a file — the secret a call carries and the
+ * settings screen never shows. `.gitleaks.toml` allows the literal.
+ */
+export const E2E_WEBHOOK = Object.freeze({
+  label: 'E2E receiver',
+  pathPrefix: '/hooks/',
+  header: 'X-E2E-Secret',
+  secret: 'e2e-webhook-double-secret',
+  users: Object.freeze([
+    '00000000-0000-4000-8000-000000000001',
+    '00000000-0000-4000-8000-000000000002',
+  ]),
+});
+
+/**
+ * One entry of the `webhooks:` section of a run's allowlist.
+ *
+ * @typedef {{ label: string, origin: string, pathPrefix: string, users: readonly string[],
+ *   headers: Readonly<Record<string, { file: string }>> }} E2eWebhookEntry
+ */
+
+/**
+ * The receiver of a run: `http` on `127.0.0.1` — the only host `http` is accepted for (D-10) —, its
+ * entry for the allowlist, and the file of its secret header, mode `600`.
+ *
+ * @param {number} receiverPort a free port of this run
+ * @param {string} [dir] where the secret file goes
+ * @returns {{ environment: Record<string, string>, entry: E2eWebhookEntry, secretFile: string }}
+ */
+export function webhookReceiverDouble(receiverPort, dir = os.tmpdir()) {
+  const secretFile = path.join(dir, `remote-claude-e2e-webhook-secret-${String(receiverPort)}`);
+  fs.writeFileSync(secretFile, E2E_WEBHOOK.secret, { mode: 0o600 });
+
+  return {
+    environment: { RC_E2E_WEBHOOK_RECEIVER_PORT: String(receiverPort) },
+    entry: {
+      label: E2E_WEBHOOK.label,
+      origin: `http://127.0.0.1:${String(receiverPort)}`,
+      pathPrefix: E2E_WEBHOOK.pathPrefix,
+      users: E2E_WEBHOOK.users,
+      headers: { [E2E_WEBHOOK.header]: { file: secretFile } },
+    },
+    secretFile,
+  };
+}
+
+/**
+ * The `webhooks:` section of a run's allowlist — nothing when the run has none.
+ *
+ * @param {readonly E2eWebhookEntry[]} webhooks
+ * @returns {string}
+ */
+export function webhooksSection(webhooks) {
+  if (webhooks.length === 0) {
+    return '';
+  }
+  const entries = webhooks.map((entry) =>
+    [
+      `  - label: ${JSON.stringify(entry.label)}`,
+      `    origin: ${entry.origin}`,
+      `    pathPrefix: ${entry.pathPrefix}`,
+      '    users:',
+      ...entry.users.map((user) => `      - ${user}`),
+      '    headers:',
+      ...Object.entries(entry.headers).map(
+        ([name, value]) => `      ${name}: { file: ${JSON.stringify(value.file)} }`,
+      ),
+    ].join('\n'),
+  );
+  return `\n# The receiver of the run (plan 37, B-18).\nwebhooks:\n${entries.join('\n')}\n`;
 }
 
 /**

@@ -183,6 +183,21 @@ asserção assinada e trocada, o corpo montado e enviado pelo código do própri
 do outro lado é o dublê, e a suíte lê de volta o que atravessou ([plano 17, B-26](../../plans/17-devices/F4-e2e.md)).
 A stack de limites e as execuções do app ficam com o provedor `.invalid` (ou o real, com `--push`).
 
+**O email e o webhook têm dublês, e o agendamento uma porta, no backend roteirizado.** Nas execuções
+web e do app (não na viva), o backend roteirizado serve, no próprio processo, um servidor SMTP
+(`backend/test/e2e/mail-provider-double.ts`, em `/e2e/mail-double`: as mensagens, `accept`/`refuse`/`silent`)
+e um receptor de webhook em `127.0.0.1` (`backend/test/e2e/webhook-receiver-double.ts`, em
+`/e2e/webhook-receiver`: as chamadas e a fila de respostas), nas portas livres que o runner escolheu
+(`mailProviderDouble` e `webhookReceiverDouble` em `scripts/lib/stack.mjs`). O `RC_MAIL_*` chega ao
+backend por `--set`, a senha do dublê e o cabeçalho secreto do receptor em arquivos `600`, e a allowlist
+da execução ganha a seção `webhooks:` do receptor antes do boot. A porta `/e2e/schedules`
+(`backend/test/e2e/schedules-door.ts`) grava o próximo horário de uma agenda no passado — e, para o
+perdido, o `last_evaluated_at` uma hora atrás —, e o job, no intervalo de 1 s da stack, o encontra:
+nenhum ramo de teste no produto, nenhum relógio falso. As duas suítes usam as mesmas portas, o app pelo
+web da stack em `/api` ([plano 37, B-18](../../plans/37-workflow-mail-webhook-schedule/F5-e2e.md),
+[D-61…D-63](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f5--e2e)). O backend de limites
+não serve dublê nenhum e olha as agendas no teto de 5 min.
+
 **Os diagnósticos têm uma porta de teste no backend roteirizado.** `backend/test/e2e/diagnostics-door.ts`
 serve, em `/e2e/diagnostics`, os dois botões de que o e2e do plano 18 precisa e que nenhuma porta do
 produto tem: uma **rajada de log** escrita pelo logger do próprio produto (linhas largas que empurram

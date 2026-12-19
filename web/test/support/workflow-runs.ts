@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { act } from '@testing-library/react';
 import type {
   WorkflowListPayload,
   WorkflowRun,
@@ -403,7 +404,11 @@ export function aWorkflowWatch(socket: LiveSocket, watchId = 'w1') {
   return {
     /** Whether the client asked for the watch. */
     asked: () => socket.lastSent('workflow.watch') !== undefined,
-    watching() {
+    /**
+     * The ack of the watch — and the reading again the first one asks for (plan 37, D-64) let
+     * through, so an event the test sends next lands over what was read, as on a real server.
+     */
+    async watching(): Promise<void> {
       socket.receive({
         v: 1,
         id: `ack-${watchId}`,
@@ -412,6 +417,11 @@ export function aWorkflowWatch(socket: LiveSocket, watchId = 'w1') {
         ts: AT,
         correlationId: socket.lastSent('workflow.watch')?.['id'],
         payload: { watchId },
+      });
+      await act(async () => {
+        for (let tick = 0; tick < 5; tick += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
       });
     },
     runUpdated: (run: WorkflowRunSummary) => event('workflow.runUpdated', { run }),

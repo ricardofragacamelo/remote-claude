@@ -16,7 +16,6 @@ import 'package:remote_claude/l10n/generated/app_localizations.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'support/e2e_environment.dart';
-import 'support/side_menu_robot.dart';
 import 'support/signed_in_app.dart';
 import 'support/workflow_robot.dart';
 import 'support/workflows_door.dart';
@@ -57,12 +56,7 @@ void main() {
     final String runId = await door.start(workflow.id);
     await door.until(runId, 'failed');
 
-    await fromTheSideMenu(tester, l10n, l10n.workflowsMenuEntry);
-    await toTheRuns(tester, l10n);
-    final Finder row = find.widgetWithText(ListTile, workflow.name);
-    await pumpUntil(tester, () => row.evaluate().isNotEmpty, what: () => 'the run in the list');
-    await tapOnScreen(tester, row.first);
-    await runUntil(tester, l10n, l10n.workflowRunStatusFailed);
+    await theRunFromTheList(tester, l10n, workflow.name, l10n.workflowRunStatusFailed);
     return (app, door, runId);
   }
 

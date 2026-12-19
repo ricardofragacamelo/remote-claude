@@ -166,7 +166,7 @@ describe('the panel of one run — plan 32, B-38', () => {
     await waitFor(() => {
       expect(watch.asked()).toBe(true);
     });
-    watch.watching();
+    await watch.watching();
 
     watch.runUpdated(
       aRunSummary(RUN, {
@@ -389,7 +389,7 @@ describe('the panel of one run — plan 32, B-38', () => {
     await waitFor(() => {
       expect(watch.asked()).toBe(true);
     });
-    watch.watching();
+    await watch.watching();
     watch.remediationApplied(RUN, aRemediation('stop', { errorSeq: 2, from: 'mobile' }));
 
     expect(

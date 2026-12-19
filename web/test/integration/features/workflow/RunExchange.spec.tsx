@@ -232,7 +232,7 @@ describe('the list: selecting, exporting, importing, the origin — plan 33, B-2
     await waitFor(() => {
       expect(watch.asked()).toBe(true);
     });
-    watch.watching();
+    await watch.watching();
     const before = backend.listReads().length;
 
     watch.runImported(aRunSummary('run-9', { origin: 'imported' }));

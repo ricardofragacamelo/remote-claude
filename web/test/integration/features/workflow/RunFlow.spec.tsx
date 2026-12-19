@@ -144,7 +144,7 @@ describe('the flow of a run — plan 36, B-23', () => {
     await waitFor(() => {
       expect(watch.asked()).toBe(true);
     });
-    watch.watching();
+    await watch.watching();
 
     status = 'done';
     watch.stepUpdated(RUN, aRunStep(2, { step: 'tell', status: 'succeeded' }));
@@ -153,7 +153,8 @@ describe('the flow of a run — plan 36, B-23', () => {
     expect(screen.getByRole('button', { name: /^tell · running$/ })).toBeVisible();
     expect(await node(/^tell · done$/)).toBeVisible();
     await new Promise((resolve) => setTimeout(resolve, RUN_GRAPH_SETTLE_MS * 2));
-    expect(graphReads()).toHaveLength(2);
+    // The first read, the one the opening of the watch asks for (plan 37, D-64), and one for the burst.
+    expect(graphReads()).toHaveLength(3);
   });
 
   it('draws the batch chosen in the selector, and keeps it in the address — S-118', async () => {

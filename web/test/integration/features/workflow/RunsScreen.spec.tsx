@@ -184,7 +184,7 @@ describe('the runs of the workflows — plan 32, B-37', () => {
     await waitFor(() => {
       expect(watch.asked()).toBe(true);
     });
-    watch.watching();
+    await watch.watching();
 
     watch.runUpdated(aRunSummary('run-2', { workflowName: 'Nightly', status: 'queued' }));
     expect(await screen.findByRole('button', { name: 'Nightly' })).toBeInTheDocument();

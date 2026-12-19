@@ -93,9 +93,12 @@ import {
   projectOwner,
   ephemeralEnvironment,
   limitsEnvironment,
+  mailProviderDouble,
+  NO_DELIVERY_DOUBLES,
   pushProviderDouble,
   realPushEnvironment,
   serviceUrls,
+  webhookReceiverDouble,
   writeE2eAllowlist,
 } from './lib/stack.mjs';
 import { removeE2eMarketplace, writeE2eMarketplace } from './lib/e2e-marketplace.mjs';
@@ -105,6 +108,9 @@ import { ensureDeclaredRoots } from './lib/workspaces.mjs';
 
 /** How long the backend and the web build get before the run is called a failure. */
 const SERVICE_TIMEOUT_MS = 180_000;
+
+/** How long the app's suite may take, build included — five minutes past the device's own ceiling. */
+const APP_SUITE_TIMEOUT_MS = 3_000_000;
 
 /** Exit code used when the stack itself never came up, so no test ever ran. */
 const STACK_FAILED = 1;
@@ -133,6 +139,10 @@ let marketplacePorts = null;
 /** The push double's credential this run wrote, once it did — the hermetic web run's only. */
 /** @type {string | null} */
 let pushDoubleCredential = null;
+
+/** The files of the mail and webhook doubles this run wrote (plan 37, B-18) — the password, the secret. */
+/** @type {string[]} */
+const deliveryDoubleFiles = [];
 
 /**
  * Whether this run really notifies — the app's suite, with the push settings of the `.env` in place
@@ -263,6 +273,9 @@ const teardown = cleanupOnce(async () => {
   if (pushDoubleCredential !== null) {
     fs.rmSync(pushDoubleCredential, { force: true });
   }
+  for (const file of deliveryDoubleFiles) {
+    fs.rmSync(file, { force: true });
+  }
 
   ok(
     'nothing left',
@@ -352,6 +365,26 @@ function pushDoubleOf(backendPort) {
   const settings = pushProviderDouble(backendPort);
   pushDoubleCredential = settings.RC_PUSH_CREDENTIALS_FILE;
   return settings;
+}
+
+/**
+ * The doubles of the mail server and of the webhook receiver (plan 37, B-18), for the web's and the
+ * app's runs — the scripted backend serves both on the two ports given; the live backend has no double
+ * to serve, so its mail stays off and its allowlist lists no webhook.
+ *
+ * @param {number} smtpPort
+ * @param {number} receiverPort
+ * @returns {{ env: Record<string, string>, webhooks: import('./lib/stack.mjs').E2eWebhookEntry[] }}
+ */
+function deliveryDoublesOf(smtpPort, receiverPort) {
+  if (live) {
+    return { env: {}, webhooks: [] };
+  }
+
+  const mail = mailProviderDouble(smtpPort);
+  const receiver = webhookReceiverDouble(receiverPort);
+  deliveryDoubleFiles.push(mail.RC_MAIL_SMTP_PASSWORD_FILE, receiver.secretFile);
+  return { env: { ...mail, ...receiver.environment }, webhooks: [receiver.entry] };
 }
 
 /**
@@ -563,7 +596,7 @@ async function startWeb(urls, env, target = {}) {
  * @returns {Promise<number | null>} the exit code of a build that failed, or `null` once it serves
  */
 async function startLimitsStack(ports, limits, env) {
-  const limitsEnv = { ...env, ...limitsEnvironment(ports, limits) };
+  const limitsEnv = { ...env, ...limitsEnvironment(ports, limits), ...NO_DELIVERY_DOUBLES };
   const urls = serviceUrls({ ...ports, ...limits });
 
   await startAndWait(
@@ -607,7 +640,9 @@ async function runSuite(env) {
         {
           cwd: repoRoot,
           env,
-          timeoutMs: 1_800_000,
+          // Past the device suite's own ceiling (`DEVICE_SUITE_TIMEOUT_MS` of `mobile.mjs`, plan 37,
+          // D-65), so that one stops first and says which test it was on.
+          timeoutMs: APP_SUITE_TIMEOUT_MS,
         },
       )
     : runAsync('pnpm', ['--filter', './e2e', 'exec', 'playwright', 'test', ...playwrightArgs], {
@@ -695,14 +730,17 @@ async function main() {
 
   purgeLeftovers(composeCli);
 
-  const [postgres, keycloak, backend, web, limitsBackend, limitsWeb] = await Promise.all([
-    findFreePort(),
-    findFreePort(),
-    findFreePort(),
-    findFreePort(),
-    findFreePort(),
-    findFreePort(),
-  ]);
+  const [postgres, keycloak, backend, web, limitsBackend, limitsWeb, smtp, receiver] =
+    await Promise.all([
+      findFreePort(),
+      findFreePort(),
+      findFreePort(),
+      findFreePort(),
+      findFreePort(),
+      findFreePort(),
+      findFreePort(),
+      findFreePort(),
+    ]);
 
   const ports = { postgres, keycloak, backend, web };
   const limits = live ? null : { backend: limitsBackend, web: limitsWeb };
@@ -713,11 +751,13 @@ async function main() {
   // repository `.env` is deliberately not loaded, so the suite cannot pass because of a value
   // that happens to be set on one developer's box.
   const claudeConfig = claudeConfigOf(backend);
+  const deliveryDoubles = deliveryDoublesOf(smtp, receiver);
 
   const env = {
     ...(mobile ? withSdkOnPath(process.env, sdkRoot) : process.env),
     ...ephemeralEnvironment(ports, claudeConfig),
     ...pushDoubleOf(ports.backend),
+    ...deliveryDoubles.env,
     ...realPushOrExit(),
     COMPOSE_PROJECT_NAME: project,
   };
@@ -730,7 +770,7 @@ async function main() {
   // The marketplace of the run (plan 29, B-10): two local repositories, declared in the allowlist.
   marketplacePorts = ports;
   const marketplace = writeE2eMarketplace(ports);
-  writeE2eAllowlist(allowlistPath, undefined, [marketplace]);
+  writeE2eAllowlist(allowlistPath, undefined, [marketplace], deliveryDoubles.webhooks);
 
   compose = composeRunner(composeCli, project, { cwd: repoRoot, env });
   info(`project: ${bold(project)}`);

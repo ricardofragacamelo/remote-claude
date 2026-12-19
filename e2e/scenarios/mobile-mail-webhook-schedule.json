@@ -1,0 +1,11 @@
+{
+  "id": "37·S-112…S-114",
+  "title": "the mail and the schedule of the workflows on the phone, against the doubles of the stack: the next time and the missed one in the list of workflows and in the sheet of one; a run whose mail was refused showing both remediations, and its retry ending it once the server takes mail again; and the email screen showing the address in use and sending the test email, which reaches the double",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "address": "dev@remote-claude.local",
+    "scheduled": "every-morning",
+    "mailed": "mail-the-run",
+    "testSubject": "Subject: Test mail from remote-claude"
+  }
+}

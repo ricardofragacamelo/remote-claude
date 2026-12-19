@@ -7,7 +7,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   E2E_KEYCLOAK_ADMIN,
+  E2E_MAIL_FROM,
   E2E_OPERATOR_SUB,
+  E2E_SMTP_LOGIN,
+  E2E_WEBHOOK,
+  NO_DELIVERY_DOUBLES,
+  mailProviderDouble,
+  webhookReceiverDouble,
+  webhooksSection,
   E2E_PROJECT_PREFIX,
   LIMITS_STACK,
   MOBILE_REDIRECT_URL,
@@ -781,7 +788,7 @@ describe('the limits stack of an e2e run — plan 05, S-82', () => {
   const ports = { postgres: 51_001, keycloak: 51_002, backend: 51_003, web: 51_004 };
   const limits = { backend: 51_005, web: 51_006 };
 
-  it('tightens exactly the six limits, and switches the decision jobs off, to the numbers the scenarios are written against', () => {
+  it('tightens exactly the six limits, switches the decision jobs off and looks at the schedules at the ceiling, to the numbers the scenarios are written against', () => {
     const env = limitsEnvironment(ports, limits);
 
     expect(LIMITS_STACK).toEqual({
@@ -792,8 +799,21 @@ describe('the limits stack of an e2e run — plan 05, S-82', () => {
       RC_PERMISSION_TIMEOUT_MS: '60000',
       RC_DEVICE_APPROVAL_STEP_UP_WINDOW_MS: '60000',
       RC_DECISION_TICK_MS: 'off',
+      RC_WORKFLOW_SCHEDULE_TICK_MS: '300000',
     });
     expect(env).toMatchObject(LIMITS_STACK);
+  });
+
+  it('leaves the schedules of the shared database to the main stack, at the floor — 37·D-18, D-63', () => {
+    expect(ephemeralEnvironment(ports).RC_WORKFLOW_SCHEDULE_TICK_MS).toBe('1000');
+    expect(limitsEnvironment(ports, limits).RC_WORKFLOW_SCHEDULE_TICK_MS).toBe('300000');
+  });
+
+  it('hosts no delivery double on the limits backend — 37·B-18', () => {
+    expect(NO_DELIVERY_DOUBLES).toEqual({
+      RC_E2E_MAIL_DOUBLE_PORT: '',
+      RC_E2E_WEBHOOK_RECEIVER_PORT: '',
+    });
   });
 
   it('leaves the deadlines of the shared database to the main stack — 31·D-37', () => {
@@ -1052,5 +1072,107 @@ describe('pushProviderDouble — plan 17, B-26', () => {
     expect(pushProviderDouble(51_003, dir).RC_PUSH_CREDENTIALS_FILE).not.toBe(
       pushProviderDouble(51_005, dir).RC_PUSH_CREDENTIALS_FILE,
     );
+  });
+});
+
+describe('the mail and webhook doubles of a run — plan 37, B-18', () => {
+  /** @type {string[]} */
+  const dirs = [];
+
+  afterEach(() => {
+    for (const dir of dirs.splice(0)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  function scratch() {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'delivery-double-spec-'));
+    dirs.push(dir);
+    return dir;
+  }
+
+  it('points the mail at the SMTP double on loopback, with the password in an owner-only file', () => {
+    const dir = scratch();
+    const env = mailProviderDouble(51_007, dir);
+
+    expect(env).toMatchObject({
+      RC_MAIL_SMTP_HOST: '127.0.0.1',
+      RC_MAIL_SMTP_PORT: '51007',
+      RC_MAIL_SMTP_SECURITY: 'none',
+      RC_MAIL_SMTP_USER: E2E_SMTP_LOGIN.user,
+      RC_MAIL_FROM: E2E_MAIL_FROM,
+      RC_E2E_MAIL_DOUBLE_PORT: '51007',
+    });
+    expect(path.dirname(env.RC_MAIL_SMTP_PASSWORD_FILE)).toBe(dir);
+    expect(fs.readFileSync(env.RC_MAIL_SMTP_PASSWORD_FILE, 'utf8')).toBe(
+      `${E2E_SMTP_LOGIN.password}\n`,
+    );
+    expect(fs.statSync(env.RC_MAIL_SMTP_PASSWORD_FILE).mode & 0o777).toBe(0o600);
+    // The password itself is never a value of the environment, so never a `--set`.
+    expect(Object.values(env)).not.toContain(E2E_SMTP_LOGIN.password);
+  });
+
+  it('lists the receiver over http on loopback for both users of the realm, its secret header from a file', () => {
+    const dir = scratch();
+    const receiver = webhookReceiverDouble(51_008, dir);
+
+    expect(receiver.environment).toEqual({ RC_E2E_WEBHOOK_RECEIVER_PORT: '51008' });
+    expect(receiver.entry).toEqual({
+      label: E2E_WEBHOOK.label,
+      origin: 'http://127.0.0.1:51008',
+      pathPrefix: '/hooks/',
+      users: ['00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002'],
+      headers: { 'X-E2E-Secret': { file: receiver.secretFile } },
+    });
+    expect(fs.readFileSync(receiver.secretFile, 'utf8')).toBe(E2E_WEBHOOK.secret);
+    expect(fs.statSync(receiver.secretFile).mode & 0o777).toBe(0o600);
+  });
+
+  it('writes the webhooks section after the marketplaces, and nothing without one', () => {
+    const dir = scratch();
+    const { entry } = webhookReceiverDouble(51_008, dir);
+    const shipped = fs.readFileSync(ALLOWLIST_FILE, 'utf8');
+    const text = e2eAllowlistText(shipped, E2E_TERMINAL_USERS, [], [entry]);
+
+    expect(text.endsWith(webhooksSection([entry]))).toBe(true);
+    expect(webhooksSection([entry])).toBe(
+      [
+        '',
+        '# The receiver of the run (plan 37, B-18).',
+        'webhooks:',
+        '  - label: "E2E receiver"',
+        '    origin: http://127.0.0.1:51008',
+        '    pathPrefix: /hooks/',
+        '    users:',
+        '      - 00000000-0000-4000-8000-000000000001',
+        '      - 00000000-0000-4000-8000-000000000002',
+        '    headers:',
+        `      X-E2E-Secret: { file: ${JSON.stringify(path.join(dir, 'remote-claude-e2e-webhook-secret-51008'))} }`,
+        '',
+      ].join('\n'),
+    );
+    expect(webhooksSection([])).toBe('');
+    expect(e2eAllowlistText(shipped)).not.toMatch(/^webhooks:/m);
+  });
+
+  it('writes the allowlist of the run with its webhook', () => {
+    const dir = scratch();
+    const { entry } = webhookReceiverDouble(51_008, dir);
+    const file = path.join(dir, 'allowlist.yaml');
+    writeE2eAllowlist(file, ALLOWLIST_FILE, [], [entry]);
+
+    expect(fs.readFileSync(file, 'utf8')).toContain('origin: http://127.0.0.1:51008');
+  });
+
+  it('says the secret the suite checks the receiver for', () => {
+    const scenarioFile = path.join(repoRoot, 'e2e/scenarios/workflow-mail-webhook-schedule.json');
+    const expected = JSON.parse(fs.readFileSync(scenarioFile, 'utf8')).expect.webhook;
+
+    expect(expected).toMatchObject({
+      label: E2E_WEBHOOK.label,
+      header: E2E_WEBHOOK.header,
+      secret: E2E_WEBHOOK.secret,
+      pathPrefix: E2E_WEBHOOK.pathPrefix,
+    });
   });
 });
