@@ -28,6 +28,7 @@ algo de verdade e sem que voltar uma versão ative algo sem revisão.
 | S-06 | os guards do escopo, do caso, das estatísticas e da ativação recusam sem os campos obrigatórios | err | unit | — | B-02 | ⬜ |
 | S-07 | as chaves dos quatro avisos existem nos dois idiomas | eq | unit | — | B-02 | ⬜ |
 | S-08 | os testes da raiz listam as definições novas, e o código do app compila | eq | unit | — | B-02 | ⬜ |
+| S-140 | `testCases` é opcional no formato de exportação: um arquivo sem ele é importado sem casos, e com ele os casos voltam (D-17) | eq | unit | — | B-02, B-05 | ⬜ |
 
 ## Backend — teste — B-03…B-06
 
@@ -69,6 +70,12 @@ algo de verdade e sem que voltar uma versão ative algo sem revisão.
 | S-42 | `repeat` sem `maxVisits` dá o aviso com a correção 10; com `maxVisits`, não | fron | unit | — | B-06 | ⬜ |
 | S-43 | um passo que ninguém alcança dá o aviso; um passo alcançado só por um ramo de erro, não | fron | unit | — | B-06 | ⬜ |
 | S-44 | os avisos não mudam `valid`, e ativar com avisos passa | eq | integração | — | B-06 | ⬜ |
+| S-141 | um `mail.send` ou `webhook.call` em `failures` para o teste com a pergunta da remediação; `retry` segue como sucesso e `ignoreAndContinue` marca `skipped` e segue pelo `next` (D-17) | est | unit | — | B-03 | ⬜ |
+| S-142 | o escopo de um workflow disparado por sessão lista o grupo Disparo (`trigger.session.id`, `trigger.lastMessage`…) com tipo, descrição e exemplo; um agendado não lista campos de sessão (D-17) | eq | unit | — | B-04 | ⬜ |
+| S-143 | entrega sem tratamento: avisa sem remediação de `deliveryFailed` nem `onError`, e não avisa com uma das duas (D-17) | eq | unit | — | B-06 | ⬜ |
+| S-144 | conteúdo saindo: `includeContent: true` num webhook avisa, `false` não (D-17) | eq | unit | — | B-06 | ⬜ |
+| S-145 | agenda frequente demais: um cron a cada 5 minutos não avisa, e a cada 4 avisa (D-17) | fron | unit | — | B-06 | ⬜ |
+| S-146 | agenda com sessão sem teto: avisa sem limite de custo e de tempo, e não avisa com um dos dois; sem agendamento, não avisa (D-17) | eq | unit | — | B-06 | ⬜ |
 
 ## Backend — execução e versões — B-07, B-08
 
@@ -91,6 +98,8 @@ algo de verdade e sem que voltar uma versão ative algo sem revisão.
 | S-58 | duas abas ativando versões diferentes ao mesmo tempo deixam uma linha aberta só | conc | integração | — | B-08 | ⬜ |
 | S-59 | ativar duas vezes a mesma versão não duplica a linha | idem | integração | — | B-08 | ⬜ |
 | S-60 | o log de ativação traz o workflow e as versões, nunca o texto | eq | unit | — | B-08 | ⬜ |
+| S-147 | as estatísticas com `version=active` contam só a versão ativa, e com `trigger=schedule` só as execuções agendadas; um valor desconhecido é 400 (D-17) | eq | integração | `400` validação | B-07 | ⬜ |
+| S-148 | `GET /activations` lê o histórico que a `0041` já grava, sem migration nova: ativar, desativar e reativar dão três linhas, na ordem certa (D-17) | est | integração | — | B-08 | ⬜ |
 
 ## Web — dados e teste — B-09…B-14
 
@@ -172,6 +181,9 @@ algo de verdade e sem que voltar uma versão ative algo sem revisão.
 | S-126 | a tabela equivalente existe para leitores de tela, e o axe passa | eq | integração | — | B-22 | ⬜ |
 | S-127 | o zoom horizontal tem limites e volta ao enquadrar | fron | unit | — | B-22 | ⬜ |
 | S-128 | as chaves novas existem nos dois idiomas, com até 3 segmentos | eq | unit | — | B-09…B-22 | ⬜ |
+| S-149 | Permissões e a revisão da ativação mostram o email (destino, conteúdo), o webhook (rótulo, origem, conteúdo, resposta lida) e o agendamento (cron, fuso, próximas execuções) (D-17) | eq | integração | — | B-18, B-20 | ⬜ |
+| S-150 | Executar num workflow agendado ou disparado por sessão abre o formulário manual e inicia uma execução manual (D-17) | eq | integração | — | B-15 | ⬜ |
+| S-151 | os filtros de versão e de gatilho de "onde mais falha" mudam os números e a estimativa (D-17) | est | integração | — | B-16, B-17 | ⬜ |
 
 ## E2E e portões — B-23, B-24
 
