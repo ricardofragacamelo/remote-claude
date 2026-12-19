@@ -52,6 +52,16 @@ export const NOTIFICATION_CATALOGUE: readonly NotificationKind[] = [
   { messageKey: 'notification.workflow.itemFailedNumber', params: ['workflow', 'steps', 'number'] },
   // The folder a `files.changed` watches went away; it is watched again when it is back (B-48).
   { messageKey: 'notification.workflow.watchLost', params: ['folder'] },
+  // A time of a `schedule` that did not fire, by why (plan 37, B-13): the workflow, how many times.
+  { messageKey: 'notification.workflow.scheduleMissed', params: ['workflow', 'times'] },
+  { messageKey: 'notification.workflow.scheduleMissedBackendDown', params: ['workflow', 'times'] },
+  { messageKey: 'notification.workflow.scheduleMissedConcurrency', params: ['workflow', 'times'] },
+  { messageKey: 'notification.workflow.scheduleMissedPaused', params: ['workflow', 'times'] },
+  { messageKey: 'notification.workflow.scheduleMissedRate', params: ['workflow', 'times'] },
+  {
+    messageKey: 'notification.workflow.scheduleMissedWorkspaceBusy',
+    params: ['workflow', 'times'],
+  },
   // What a `notify` step says, in its owner's own words (plan 32, B-28).
   { messageKey: 'notification.workflow.notify', params: ['workflow', 'message'] },
 ];

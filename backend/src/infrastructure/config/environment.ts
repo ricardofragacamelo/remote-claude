@@ -552,6 +552,9 @@ export const environmentSchema = z.object({
     .min(1_024)
     .max(1_073_741_824)
     .default(2_097_152),
+  // How often the job of the schedules looks for the times that came due (plan 37, B-13): `runtime` —
+  // the job reads it at each re-arm. A time fires at most this late; the e2e stack sets a short one.
+  RC_WORKFLOW_SCHEDULE_TICK_MS: z.coerce.number().int().min(1_000).max(300_000).default(30_000),
   RC_WORKFLOW_RUN_EXPORT_MAX_BYTES: z.coerce
     .number()
     .int()
@@ -910,6 +913,11 @@ export interface AppConfig {
     readonly runExports: { readonly runs: number; readonly bytes: number };
     /** What an import of runs reads at most, each ceiling measured (plan 33, D-07, D-16). */
     readonly runImports: RunImportLimits;
+    /**
+     * How often the job of the schedules looks for the times that came due (plan 37, B-13) —
+     * `runtime`: the job holds this very object and reads it at each re-arm (D-27).
+     */
+    readonly scheduleTickMs: number;
   };
 
   /** The decision box (plan 31). */
@@ -1290,6 +1298,7 @@ export function loadConfig(
         ratio: env.RC_WORKFLOW_RUN_IMPORT_MAX_RATIO,
         logBytes: env.RC_WORKFLOW_RUN_LOG_MAX_BYTES,
       },
+      scheduleTickMs: env.RC_WORKFLOW_SCHEDULE_TICK_MS,
     },
     decision: {
       reminderStepsMs: env.RC_DECISION_REMINDERS,

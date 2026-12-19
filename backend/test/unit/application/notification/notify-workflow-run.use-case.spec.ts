@@ -264,3 +264,51 @@ describe('the notices of the batches — plan 34, B-09', () => {
     expect(sender.sent[0]?.params).not.toHaveProperty('item');
   });
 });
+
+describe('a time of a schedule that did not fire — plan 37, B-13, S-85', () => {
+  it('tells the owner in the centre, by why, at low priority and with no push', async () => {
+    const use = notify([phone]);
+    const at = new Date('2026-12-18T11:00:00.000Z');
+    await use.scheduleMissed(deviceOwner, 'wf-1', {
+      workflow: 'Nightly',
+      at,
+      reason: 'backendDown',
+      skipped: 2,
+    });
+    await use.scheduleMissed(deviceOwner, 'wf-1', {
+      workflow: 'Nightly',
+      at,
+      reason: 'backendDown',
+      skipped: 2,
+    });
+    await use.scheduleMissed(deviceOwner, 'wf-1', {
+      workflow: 'Nightly',
+      at: new Date('2026-12-18T12:00:00.000Z'),
+      reason: 'concurrency',
+      skipped: 0,
+    });
+    await use.scheduleMissed(deviceOwner, 'wf-1', {
+      workflow: 'Nightly',
+      at: new Date('2026-12-18T13:00:00.000Z'),
+      reason: 'somethingNew',
+      skipped: 0,
+    });
+
+    expect(
+      history.entries.map((entry) => [entry.messageKey, entry.params, entry.severity]),
+    ).toEqual([
+      [
+        'notification.workflow.scheduleMissedBackendDown',
+        { workflow: 'Nightly', times: 3 },
+        'info',
+      ],
+      [
+        'notification.workflow.scheduleMissedConcurrency',
+        { workflow: 'Nightly', times: 1 },
+        'info',
+      ],
+      ['notification.workflow.scheduleMissed', { workflow: 'Nightly', times: 1 }, 'info'],
+    ]);
+    expect(sender.sent).toEqual([]);
+  });
+});

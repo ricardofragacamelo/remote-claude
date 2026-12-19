@@ -7,7 +7,11 @@ import { WorkflowRunWatchers } from '@application/workflow';
 import type { RunNotice } from '@application/workflow';
 import { UserId } from '@domain/auth';
 import { WORKFLOW_RUN_NOTICE } from '@adapter/outbound/workflow/run-engine.adapters';
-import { WORKFLOW_WATCH_LOST } from '@adapter/outbound/workflow/workflow-observers';
+import {
+  WORKFLOW_SCHEDULE_MISSED,
+  WORKFLOW_WATCH_LOST,
+} from '@adapter/outbound/workflow/workflow-observers';
+import type { WorkflowScheduleMissedEvent } from '@adapter/outbound/workflow/workflow-observers';
 import { LOGGER, type Logger } from '@shared/logging/logger';
 
 /** Whether a screen of the user watches a run — the workflow module's registry of watchers. */
@@ -53,6 +57,30 @@ export class NotifyOnWorkflowRun {
       })
       .catch((error: unknown) => {
         this.logger.warn({ ...line, err: error }, 'the owner could not be told of a lost folder');
+      });
+  }
+
+  /** A time of a schedule did not fire (plan 37, B-13, S-85): the owner finds it in the centre. */
+  @OnEvent(WORKFLOW_SCHEDULE_MISSED)
+  scheduleMissed(event: WorkflowScheduleMissedEvent): void {
+    const line = {
+      op: 'notification.record',
+      layer: 'adapter',
+      module: 'notification',
+      kind: 'workflowScheduleMissed',
+      workflowId: event.workflowId,
+      reason: event.miss.reason,
+    };
+    void this.notify
+      .scheduleMissed(UserId.create(event.userId), event.workflowId, {
+        workflow: event.workflow,
+        ...event.miss,
+      })
+      .then(() => {
+        this.logger.debug(line, 'the owner was told a time of a schedule did not fire');
+      })
+      .catch((error: unknown) => {
+        this.logger.warn({ ...line, err: error }, 'the owner could not be told of a missed time');
       });
   }
 

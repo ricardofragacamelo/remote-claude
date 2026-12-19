@@ -51,7 +51,8 @@ export const WORKFLOW_AVAILABILITY: WorkflowAvailability = {
     // Plan 37, F2: an address of the allowlist.
     'webhook.call',
   ]),
-  triggers: PLAN_32_AVAILABILITY.triggers,
+  // Plan 37, F3: the time of a `schedule`, fired by its job.
+  triggers: new Set([...PLAN_32_AVAILABILITY.triggers, 'schedule']),
   plans: PLAN_32_AVAILABILITY.plans,
   fields: new Set([
     'output:handoff',

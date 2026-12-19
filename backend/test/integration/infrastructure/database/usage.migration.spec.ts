@@ -135,6 +135,7 @@ describe('migration 0037 — usage and cost', () => {
       'installationSetting.reset',
       'mail.testSent',
       'workflow.delivered',
+      'workflow.scheduleMissed',
     ];
     const known = AUDIT_EVENT_KINDS.filter(
       (kind) => !later.includes(kind) && !kind.startsWith('workflow.'),

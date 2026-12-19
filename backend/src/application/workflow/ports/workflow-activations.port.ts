@@ -1,4 +1,5 @@
 import type { WorkflowTrigger } from '@domain/workflow';
+import type { ScheduleMiss, ScheduleView } from './workflow-schedules.port';
 
 /**
  * What hears of a workflow turned on, off or deleted (plan 32, B-17, B-48) — the index of the
@@ -35,6 +36,8 @@ export const DEFINITION_CHANGES = [
   'deleted',
   'paused',
   'resumed',
+  // Plan 37, B-14: a `schedule` was written, fired or missed a time — with the block as it is now.
+  'rescheduled',
 ] as const;
 
 export type DefinitionChange = (typeof DEFINITION_CHANGES)[number];
@@ -44,11 +47,19 @@ export interface WorkflowChanges {
   /**
    * @param workflowId `null` for the global switch, which is every workflow's
    * @param version the version saved or activated — `null` when the change names none
+   * @param schedule the schedule after a `rescheduled` (plan 37, B-14) — absent for every other
    */
   changed(
     userId: string,
     workflowId: string | null,
     change: DefinitionChange,
     version: number | null,
+    schedule?: ScheduleView,
   ): void;
+}
+
+/** What the owner of a scheduled workflow is told of a time that did not fire (plan 37, B-13). */
+export interface ScheduleNotices {
+  /** In the centre, at low priority and with no push (S-85). */
+  scheduleMissed(userId: string, workflowId: string, workflow: string, miss: ScheduleMiss): void;
 }

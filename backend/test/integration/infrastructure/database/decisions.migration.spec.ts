@@ -93,6 +93,7 @@ describe('migration 0040 — the decision box', () => {
       'installationSetting.reset',
       'mail.testSent',
       'workflow.delivered',
+      'workflow.scheduleMissed',
     ];
     const known = AUDIT_EVENT_KINDS.filter(
       (kind) => !kind.startsWith('workflow.') && !later.includes(kind),

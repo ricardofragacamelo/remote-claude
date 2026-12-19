@@ -38,10 +38,6 @@ const FILE_ONLY: Readonly<Record<string, FileReason>> = {
   RC_WORKSPACE_ALLOWLIST_FILE: 'stack',
   RC_PID_FILE: 'stack',
   RC_PERMISSION_RULE_REMINDER_INTERVAL_MS: 'unread',
-  // Plan 37 declares its variables before their readers (plan 37, D-27): each one leaves this list,
-  // with its schema and its class, in the phase that reads it — the mail's left in F1 (`restart`: the
-  // sender is built at boot), the webhook's in F2 (`runtime`: read at each call), the schedule's in F3.
-  RC_WORKFLOW_SCHEDULE_TICK_MS: 'unread',
   RC_OPERATOR_SUBS: 'authority',
 };
 
@@ -161,7 +157,8 @@ const GROUPS: readonly (readonly [string, readonly (string | Runtime)[]])[] = [
       runtime('RC_WORKFLOW_RUN_IMPORT_MAX_ENTRIES'),
       runtime('RC_WORKFLOW_RUN_IMPORT_MAX_RATIO'),
       runtime('RC_WORKFLOW_RUN_LOG_MAX_BYTES'),
-      'RC_WORKFLOW_SCHEDULE_TICK_MS',
+      // Plan 37, D-27: the job of the schedules reads it at each re-arm.
+      runtime('RC_WORKFLOW_SCHEDULE_TICK_MS'),
     ],
   ],
   [

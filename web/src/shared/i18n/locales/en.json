@@ -594,7 +594,13 @@
       "itemDone": "{{workflow}}: batch “{{label}}” is done.",
       "itemDoneNumber": "{{workflow}}: batch {{number}} is done.",
       "itemFailed": "{{workflow}}: batch “{{label}}” failed.",
-      "itemFailedNumber": "{{workflow}}: batch {{number}} failed."
+      "itemFailedNumber": "{{workflow}}: batch {{number}} failed.",
+      "scheduleMissed": "{{workflow}}: a scheduled time did not run. It was skipped, not run later.",
+      "scheduleMissedBackendDown": "{{workflow}}: scheduled times skipped while the server was off: {{times}}. They are not run later.",
+      "scheduleMissedConcurrency": "{{workflow}}: a scheduled time was skipped — the previous run was still going.",
+      "scheduleMissedPaused": "{{workflow}}: a scheduled time was skipped — your workflows are paused.",
+      "scheduleMissedRate": "{{workflow}}: a scheduled time was skipped — the workflow already started its most runs for this hour.",
+      "scheduleMissedWorkspaceBusy": "{{workflow}}: a scheduled time was skipped — another run was working in its folder."
     }
   },
   "permission": {
@@ -1260,7 +1266,8 @@
       "installationSettingChanged": "The variable {{subject}} of the installation was changed on the settings screen.",
       "installationSettingReset": "The variable {{subject}} of the installation was restored to its default.",
       "mailTestSent": "You sent yourself a test mail.",
-      "workflowDelivered": "The workflow «{{subject}}» sent a mail or called a webhook."
+      "workflowDelivered": "The workflow «{{subject}}» sent a mail or called a webhook.",
+      "workflowScheduleMissed": "A scheduled time of the workflow «{{subject}}» did not run, and was skipped."
     },
     "eventFile": {
       "restore": "put back",
@@ -5462,7 +5469,10 @@
       "mailNotConfigured": "This server does not send mail yet, so a step that mails cannot run. Whoever runs the server sets the mail server in the environment variables.",
       "contentWithoutOptIn": "{{path}} is what a session or another service wrote ({{field}}). To send it out, turn on “include content” in this step.",
       "webhookNotAllowed": "{{url}} is not inside a webhook the installation lists for you. Use an address under one of the entries of the allowlist, or ask whoever runs this machine to add it.",
-      "webhookBodyNotJson": "The body does not make valid JSON. Write it as JSON: a value between quotes becomes text, one outside quotes becomes a JSON value."
+      "webhookBodyNotJson": "The body does not make valid JSON. Write it as JSON: a value between quotes becomes text, one outside quotes becomes a JSON value.",
+      "scheduleInvalid": "This schedule cannot be read. The cron takes five fields — minute, hour, day of month, month, day of week —, each a number, a list, a range or a step inside its range, on a date that exists; a time zone, when written, is an IANA name such as America/Sao_Paulo.",
+      "scheduleTooFrequent": "This schedule fires {{perHour}} times in an hour, more than the {{limit}} runs an hour this workflow may start. Space the times out, or raise maxRunsPerHour.",
+      "scheduleWhere": "{{path}} cannot filter a schedule: a schedule has no session and no folder. Filter on firedAt, or leave where out."
     },
     "warning": {
       "capabilityMissing": "{{engine}} lacks {{capability}}: this trigger will never fire on it.",
@@ -8020,7 +8030,7 @@
       "workflowRunImportMaxEntries": "Lowering it refuses imports with many runs or files; raising it allows bigger imports that take more time to process.",
       "workflowRunImportMaxRatio": "Lowering it may refuse highly compressible content such as long text logs; raising it weakens the protection against archives built to fill memory or disk.",
       "workflowRunLogMaxBytes": "Raising it keeps more of long logs at the cost of database and disk space; lowering it saves space but loses more of the middle of long runs.",
-      "workflowScheduleTickMs": "Lowering it starts scheduled runs closer to their time at the cost of more database reads; raising it lets them start later.",
+      "workflowScheduleTickMs": "Lowering it starts scheduled runs closer to their time at the cost of more database reads; raising it lets them start later. A time the server could not look at for three intervals and a minute is skipped and recorded as missed, never run late.",
       "permissionTimeoutMs": "Lower values deny requests sooner, so the agent stops more often when nobody is watching. Higher values keep the agent paused longer waiting for an answer from the web or the phone.",
       "questionTimeoutMs": "When it runs out, the agent is told the question went unanswered and that it must not assume an answer. Lower values make the agent move on sooner without input; higher values keep it paused longer.",
       "permissionExtensionMs": "Higher values give a person more time with each click on extend; lower values make each extension buy less time, so the request may be denied sooner.",

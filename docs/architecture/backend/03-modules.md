@@ -1625,7 +1625,12 @@ registro de uma execução tem a forma de `remote-claude/run@1`.
   (`WorkflowActivations`); o job `infrastructure/jobs/workflow-schedule.job.ts` (um `PeriodicJob`)
   dispara pelo caminho dos gatilhos com `eventId = schedule:<workflowId>:<horário>`, e o horário perdido
   é pulado, registrado e avisado na central — nunca executado depois
-  ([D-05](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f0--normas-e-contrato)). O texto
+  ([D-05](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f0--normas-e-contrato)). A linha
+  avança por um `UPDATE` condicional no `next_fire_at` e na versão lidos; um horário anterior ao boot,
+  numa linha que o job não olhou por três intervalos e um minuto, ou vencido junto com outro, passou
+  com o backend desligado
+  ([D-45](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f3--agendamento),
+  [D-46](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f3--agendamento)). O texto
   que o backend gera numa execução sem cliente sai no idioma gravado no disparo, no da ativação, ou em
   `en` ([D-21](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f1--email)).
 

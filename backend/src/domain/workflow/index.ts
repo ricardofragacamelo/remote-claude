@@ -264,3 +264,18 @@ export type { GitPolicy } from './value-objects/git-policy';
 export { firstFolderOf, workFolderOf } from './services/work-folder';
 export { dependenciesOf, dependentsOf, isReady } from './services/item-dependencies';
 export type { DependencyProblem } from './services/item-dependencies';
+export {
+  ianaZone,
+  maxFiresPerHour,
+  nextFireAfter,
+  parseSchedule,
+  SCHEDULE_WHERE_ROOT,
+  scheduleWhereProblems,
+} from './services/schedule';
+export type {
+  NextFire,
+  Schedule,
+  ScheduleField,
+  ScheduleProblem,
+  ScheduleReading,
+} from './services/schedule';

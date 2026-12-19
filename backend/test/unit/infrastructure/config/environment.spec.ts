@@ -66,6 +66,7 @@ const complete: RawEnvironment = {
   RC_WORKFLOW_RUN_IMPORT_MAX_ENTRIES: '2000',
   RC_WORKFLOW_RUN_IMPORT_MAX_RATIO: '100',
   RC_WORKFLOW_RUN_LOG_MAX_BYTES: '2097152',
+  RC_WORKFLOW_SCHEDULE_TICK_MS: '30000',
   OIDC_AUDIENCE: 'https://api.remote-claude.local',
   OIDC_CLIENT_ID_WEB: 'remote-claude-web',
   OIDC_CLIENT_ID_MOBILE: 'remote-claude-mobile',
@@ -265,6 +266,7 @@ describe('loadConfig', () => {
           ratio: 100,
           logBytes: 2_097_152,
         },
+        scheduleTickMs: 30_000,
       },
       permission: {
         timeoutMs: 120_000,
@@ -1593,6 +1595,7 @@ describe('the ceilings of the workflows — plan 32, D-22, S-42', () => {
       RC_WORKFLOW_RUN_IMPORT_MAX_ENTRIES: undefined,
       RC_WORKFLOW_RUN_IMPORT_MAX_RATIO: undefined,
       RC_WORKFLOW_RUN_LOG_MAX_BYTES: undefined,
+      RC_WORKFLOW_SCHEDULE_TICK_MS: undefined,
     });
 
     expect(loadConfig(absent).workflow).toEqual({
@@ -1626,7 +1629,20 @@ describe('the ceilings of the workflows — plan 32, D-22, S-42', () => {
         ratio: 100,
         logBytes: 2_097_152,
       },
+      scheduleTickMs: 30_000,
     });
+  });
+
+  it('reads the cadence of the schedules, and refuses one under a second — plan 37, D-27', () => {
+    expect(
+      loadConfig(withChange({ RC_WORKFLOW_SCHEDULE_TICK_MS: '1000' })).workflow.scheduleTickMs,
+    ).toBe(1_000);
+    expect(() => loadConfig(withChange({ RC_WORKFLOW_SCHEDULE_TICK_MS: '999' }))).toThrow(
+      /RC_WORKFLOW_SCHEDULE_TICK_MS/,
+    );
+    expect(() => loadConfig(withChange({ RC_WORKFLOW_SCHEDULE_TICK_MS: '300001' }))).toThrow(
+      /RC_WORKFLOW_SCHEDULE_TICK_MS/,
+    );
   });
 
   it('reads the ceilings of an import of runs, and refuses a ratio of zero — plan 33, D-07', () => {

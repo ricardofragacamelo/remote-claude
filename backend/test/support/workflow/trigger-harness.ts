@@ -9,7 +9,17 @@ import {
   WorkflowTriggers,
   WorkflowValidator,
   Activations,
+  ScheduleFiring,
+  ScheduleTriggers,
 } from '@application/workflow';
+import type {
+  DefinitionChange,
+  ScheduleMiss,
+  ScheduleView,
+  WorkflowTrailEntry,
+} from '@application/workflow';
+import { cronerNextFire } from '@adapter/outbound/workflow/croner-next-fire';
+import { InMemoryWorkflowSchedules } from '../fakes/in-memory-workflow-schedules';
 import type { WebhookAllowlistSource, WorkflowMail } from '@application/workflow';
 import type { FolderChange, FolderWatcher, WorkflowInstallation } from '@application/workflow';
 import { AjvWorkflowSchema } from '@adapter/outbound/workflow/ajv-workflow.schema';
@@ -94,6 +104,8 @@ export function triggerHarness(
     mail?: WorkflowMail;
     /** The `webhooks:` section, for a workflow that calls one (plan 37, F2). */
     webhooks?: WebhookAllowlistSource;
+    /** The cadence of the job of the schedules (plan 37, F3) — 30 s unless said. */
+    tickMs?: number;
   } = {},
 ) {
   const ceilings = options.ceilings ?? CEILINGS;
@@ -149,12 +161,65 @@ export function triggerHarness(
     options.mail ?? null,
     options.webhooks ?? null,
   );
+  // Plan 37, F3: the schedules — the zone of the server a test may move, what they told and wrote.
+  const schedules = new InMemoryWorkflowSchedules();
+  const zone = { value: 'UTC' };
+  const changes: {
+    userId: string;
+    workflowId: string | null;
+    change: DefinitionChange;
+    version: number | null;
+    schedule?: ScheduleView;
+  }[] = [];
+  const recordChange = {
+    changed: (
+      userId: string,
+      workflowId: string | null,
+      change: DefinitionChange,
+      version: number | null,
+      schedule?: ScheduleView,
+    ) => {
+      changes.push({ userId, workflowId, change, version, ...(schedule ? { schedule } : {}) });
+    },
+  };
+  const missed: { userId: string; workflowId: string; workflow: string; miss: ScheduleMiss }[] = [];
+  const trail: WorkflowTrailEntry[] = [];
+  const scheduleTriggers = new ScheduleTriggers(
+    index,
+    schedules,
+    { next: cronerNextFire, serverZone: () => zone.value },
+    clock,
+    workflows,
+    recordChange,
+  );
+  const tick = { ms: options.tickMs ?? 30_000 };
+  const firing = new ScheduleFiring({
+    schedules,
+    runs,
+    index,
+    triggers,
+    workflows,
+    next: cronerNextFire,
+    clock,
+    notices: {
+      scheduleMissed: (userId, workflowId, workflow, miss) =>
+        missed.push({ userId, workflowId, workflow, miss }),
+    },
+    trail: {
+      record: (entry) => {
+        trail.push(entry);
+        return Promise.resolve();
+      },
+    },
+    changes: recordChange,
+    tickMs: () => tick.ms,
+  });
   const definitions = new WorkflowDefinitions(
     workflows,
     validator,
     ids,
     clock,
-    new Activations(index, [folders]),
+    new Activations(index, [folders, scheduleTriggers]),
     held,
   );
   const manual = new WorkflowManualRuns(workflows, index, admission, ids, clock);
@@ -185,6 +250,14 @@ export function triggerHarness(
     discarded,
     lost,
     active,
+    schedules,
+    zone,
+    changes,
+    missed,
+    trail,
+    scheduleTriggers,
+    firing,
+    tick,
   };
 }
 

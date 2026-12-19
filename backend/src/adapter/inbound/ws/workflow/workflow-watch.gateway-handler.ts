@@ -126,11 +126,12 @@ export class WorkflowWatchHub {
   /** A workflow of a user changed: every watch of all their runs hears it (B-30). */
   @OnEvent(WORKFLOW_DEFINITION_CHANGED)
   definitionChanged(event: WorkflowDefinitionChangedEvent): void {
-    const { workflowId, change, version } = event;
+    const { workflowId, change, version, schedule } = event;
     this.toEveryRunOf(
       event.userId,
       'workflow.definitionChanged',
-      { workflowId, change, version },
+      // The schedule only with a `rescheduled` (plan 37, B-14): absent, as from a backend before it.
+      { workflowId, change, version, ...(schedule === undefined ? {} : { schedule }) },
       { workflowId, change },
       'a change of a workflow sent to a watch',
     );

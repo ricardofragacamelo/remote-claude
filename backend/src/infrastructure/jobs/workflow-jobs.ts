@@ -3,10 +3,13 @@ import type { OnApplicationBootstrap } from '@nestjs/common';
 import type {
   FolderTriggers,
   HeldTriggers,
+  ScheduleFiring,
+  ScheduleTriggers,
   TriggerIndex,
   WorkflowBootRecovery,
 } from '@application/workflow';
 import type { Scheduler } from '@application/shared';
+import type { Clock } from '@domain/shared';
 import type { Logger } from '@shared/logging/logger';
 import { SweepJob } from './sweep-job';
 
@@ -38,19 +41,32 @@ export class WorkflowTriggerSweepJob extends SweepJob {
   }
 }
 
+/** The schedules at boot (plan 37, B-12, B-13): set right against the index, then their job starts. */
+export interface ScheduleBoot {
+  readonly triggers: ScheduleTriggers;
+  readonly firing: ScheduleFiring;
+  readonly clock: Clock;
+}
+
 /**
  * The triggers come up with the backend (plan 32, B-17, B-48): the index of the workflows that are
- * on is read from the database, then their folders are watched.
+ * on is read from the database, then their folders are watched, and their schedules set right — a
+ * time older than this boot passed while the backend was down (plan 37, D-05).
  */
 export class WorkflowTriggersBoot implements OnApplicationBootstrap {
   constructor(
     private readonly index: TriggerIndex,
     private readonly folders: FolderTriggers,
+    private readonly schedules: ScheduleBoot | null = null,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
     await this.index.load();
     this.folders.startAll();
+    if (this.schedules !== null) {
+      await this.schedules.triggers.startAll();
+      this.schedules.firing.begin(this.schedules.clock.now());
+    }
   }
 }
 

@@ -46,6 +46,7 @@ const LATER_KINDS = new Set<string>([
   'installationSetting.reset',
   'mail.testSent',
   'workflow.delivered',
+  'workflow.scheduleMissed',
 ]);
 
 /** A fact of the trail, as `audit_events` takes one. */

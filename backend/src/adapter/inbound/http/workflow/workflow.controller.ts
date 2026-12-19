@@ -29,6 +29,7 @@ import {
   WorkflowDefinitions,
   WorkflowDrawings,
   WorkflowDryRuns,
+  WorkflowScheduleReads,
   WorkflowManualRuns,
 } from '@application/workflow';
 import type { UserId } from '@domain/auth';
@@ -81,11 +82,17 @@ export class WorkflowController {
     @Inject(WorkflowDrawings) private readonly drawings: WorkflowDrawings,
     // Plan 36, B-20: a run of the flow with no effect at all.
     @Inject(WorkflowDryRuns) private readonly dryRuns: WorkflowDryRuns,
+    // Plan 37, B-14: when each scheduled workflow fires, and the times it missed.
+    @Inject(WorkflowScheduleReads) private readonly schedules: WorkflowScheduleReads,
   ) {}
 
   @Get()
   async list(@CurrentUser() userId: UserId): Promise<WorkflowListPayload> {
-    return toListPayload(await this.definitions.list(userId.value), (id) => this.conflicts.of(id));
+    const [list, schedules] = await Promise.all([
+      this.definitions.list(userId.value),
+      this.schedules.ofUser(userId.value),
+    ]);
+    return toListPayload(list, (id) => this.conflicts.of(id), schedules);
   }
 
   /** A new workflow, version 1, inactive — invalid is saved and marked (D-10). */
@@ -126,7 +133,11 @@ export class WorkflowController {
     @CurrentUser() userId: UserId,
   ): Promise<WorkflowDetailPayload> {
     const workflow = await this.definitions.read(id, userId.value);
-    return toDetailPayload(workflow, this.drawings.ofVersion(workflow.latest));
+    return toDetailPayload(
+      workflow,
+      this.drawings.ofVersion(workflow.latest),
+      await this.schedules.of(id, userId.value),
+    );
   }
 
   /** The next version — `If-Match` names the one the client read (D-03, S-49, S-51). */
@@ -239,15 +250,15 @@ export class WorkflowController {
     @Headers('accept-language') acceptLanguage: string | undefined,
   ): Promise<WorkflowDetailPayload> {
     // The language of whoever activates is what a run nobody starts by hand writes in (D-28).
-    return toDetailPayload(
-      await this.definitions.activate(
-        id,
-        userId.value,
-        body.version,
-        body.contentHash,
-        preferredLanguage(acceptLanguage),
-      ),
+    const workflow = await this.definitions.activate(
+      id,
+      userId.value,
+      body.version,
+      body.contentHash,
+      preferredLanguage(acceptLanguage),
     );
+    // A version with a `schedule` comes back with the time it fires next (plan 37, B-14).
+    return toDetailPayload(workflow, undefined, await this.schedules.of(id, userId.value));
   }
 
   /** Turns it off; twice is `204` both times, and the second writes nothing (S-64). */

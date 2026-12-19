@@ -10340,7 +10340,7 @@ class WorkflowScheduleMiss {
   /// The time that did not fire, as an ISO instant.
   final String at;
 
-  /// `backendDown` — the backend was off at that time; `concurrency` — a run was still going and the workflow's `concurrency` is `skip`; `paused` — every workflow of the owner was paused. Open at runtime, like every enum: a reason the client does not know is drawn generically.
+  /// `backendDown` — the backend was off at that time (or its job could not look); `concurrency` — a run was still going and the workflow's `concurrency` is `skip`; `paused` — every workflow of the owner was paused; `rate` — the runs of the last hour reached `maxRunsPerHour` (plan 37, S-88); `workspaceBusy` — another run held the folder the run works in. Open at runtime, like every enum: a reason the client does not know is drawn generically.
   final String reason;
 
   /// How many earlier times of the same stretch were skipped with it — `0` for one time alone.

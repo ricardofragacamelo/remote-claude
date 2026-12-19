@@ -17,6 +17,7 @@ import { outlineOf } from '@application/workflow';
 import type { DryRunResult } from '@domain/workflow';
 import type {
   LocatedIssue,
+  ScheduleView,
   StoredVersion,
   ActivationRecord,
   StoredWorkflow,
@@ -175,9 +176,14 @@ function activationPayload(activation: ActivationRecord | null): WorkflowDetailP
       };
 }
 
+/**
+ * @param schedule when the active version fires (plan 37, B-14): `null` for none — absent from an
+ *   answer that does not read it
+ */
 export function toDetailPayload(
   workflow: StoredWorkflow,
   graph?: WorkflowGraphView | null,
+  schedule?: ScheduleView | null,
 ): WorkflowDetailPayload {
   return {
     id: workflow.id,
@@ -186,6 +192,7 @@ export function toDetailPayload(
     active: activationPayload(workflow.active),
     lastActivation: activationPayload(workflow.lastActivation),
     outline: outline(workflow.latest),
+    ...(schedule === undefined ? {} : { schedule }),
   };
 }
 
@@ -194,13 +201,19 @@ export type ConflictsOf = (workflowId: string) => readonly ClaimingWorkflow[];
 
 const NO_CONFLICT: ConflictsOf = () => [];
 
+/**
+ * @param schedules when each active version fires (plan 37, B-14), by workflow — `null` for one with
+ *   none; absent from every summary when not given
+ */
 export function toListPayload(
   list: WorkflowList,
   conflictsOf: ConflictsOf = NO_CONFLICT,
+  schedules?: ReadonlyMap<string, ScheduleView>,
 ): WorkflowListPayload {
   return {
     items: list.items.map((item): WorkflowSummary => ({
       ...conflictsWith(conflictsOf(item.id)),
+      ...(schedules === undefined ? {} : { schedule: schedules.get(item.id) ?? null }),
       id: item.id,
       name: item.name,
       trigger: triggerOf(item.latest),

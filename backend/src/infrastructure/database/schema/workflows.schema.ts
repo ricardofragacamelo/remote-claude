@@ -411,3 +411,39 @@ export const workflowDeliveries = pgTable(
     check('workflow_deliveries_visit_positive', sql`${table.visit} >= 1`),
   ],
 );
+
+/**
+ * When the active version of a workflow with a `schedule` trigger fires (plan 37, B-12, migration
+ * `0059`): written by the activation, moved on by the job with a conditional update on the
+ * `next_fire_at` and the `version` it read; the newest 20 times that did not fire in `missed`.
+ */
+export const workflowSchedules = pgTable(
+  'workflow_schedules',
+  {
+    workflowId: text('workflow_id')
+      .primaryKey()
+      .references(() => workflows.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    version: integer('version').notNull(),
+    cron: text('cron').notNull(),
+    timezone: text('timezone').notNull(),
+    nextFireAt: instant('next_fire_at').notNull(),
+    lastFiredAt: instant('last_fired_at'),
+    lastEvaluatedAt: instant('last_evaluated_at').notNull(),
+    missed: jsonb('missed').$type<unknown[]>().notNull().default([]),
+  },
+  (table) => [
+    index('workflow_schedules_next_fire_at_idx').on(table.nextFireAt),
+    index('workflow_schedules_user_id_idx').on(table.userId),
+    check('workflow_schedules_version_positive', sql`${table.version} >= 1`),
+    check('workflow_schedules_cron_length', sql`char_length(${table.cron}) BETWEEN 9 AND 200`),
+    check(
+      'workflow_schedules_timezone_length',
+      sql`char_length(${table.timezone}) BETWEEN 1 AND 64`,
+    ),
+    check(
+      'workflow_schedules_missed_bounded',
+      sql`jsonb_typeof(${table.missed}) = 'array' AND jsonb_array_length(${table.missed}) <= 20`,
+    ),
+  ],
+);

@@ -22,6 +22,7 @@ import { checkEmailStep } from './mail-actions';
 import type { MailSnapshot } from './mail-actions';
 import { checkWebhookStep, webhookStepsOf } from './webhook-actions';
 import type { WebhookTarget } from './webhook-actions';
+import { maxFiresPerHour, parseSchedule, scheduleWhereProblems } from './schedule';
 import { analyzeTemplate, TEMPLATE_ROOTS } from './template';
 import { fieldNames } from './value-path';
 
@@ -546,6 +547,40 @@ class Validator {
     }
     if (trigger.on === 'files.changed') {
       this.files();
+    }
+    if (trigger.on === 'schedule') {
+      this.schedule();
+    }
+  }
+
+  /**
+   * The time of a `schedule` (plan 37, B-11): five cron fields and an IANA zone (D-13) — empty is the
+   * server's, always one —, no more times in an hour than the runs the workflow may start in one
+   * (D-15, the installation's ceiling included), and a `where` over `firedAt` alone (S-75).
+   */
+  private schedule(): void {
+    const { fields, where } = this.definition.trigger;
+    const reading = parseSchedule(fields['cron'], fields['timezone'], 'UTC');
+    if (reading.kind === 'invalid') {
+      this.findings.error(['trigger', reading.field], 'workflow.error.scheduleInvalid', {
+        field: reading.field,
+        reason: reading.reason,
+      });
+    } else {
+      const perHour = maxFiresPerHour(reading.schedule.cron);
+      const limit = Math.min(
+        this.definition.limits.maxRunsPerHour,
+        this.snapshot.ceilings.maxRunsPerHour,
+      );
+      if (perHour > limit) {
+        this.findings.error(['trigger', 'cron'], 'workflow.error.scheduleTooFrequent', {
+          perHour,
+          limit,
+        });
+      }
+    }
+    for (const path of scheduleWhereProblems(where ?? {}, WHERE_SHORTCUTS)) {
+      this.findings.error(['trigger', 'where', path], 'workflow.error.scheduleWhere', { path });
     }
   }
 

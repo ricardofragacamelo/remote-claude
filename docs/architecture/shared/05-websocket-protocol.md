@@ -1135,11 +1135,14 @@ GET /workflow-runs/run_01J…                     → o registro, na forma do ru
   **sem `runId`** do dono; sem replay, como os outros. Ela nunca gera `runUpdated` depois: é inerte.
 - **O agendamento** ([plano 37](../../plans/37-workflow-mail-webhook-schedule/README.md), B-14): um
   workflow cuja versão ativa tem o gatilho `schedule` leva o bloco `schedule` — `cron`, `timezone` em
-  vigor, `nextFireAt`, `lastFiredAt` e `missed[]` (até 20, o mais novo primeiro: `at`, `reason`
-  `backendDown`·`concurrency`·`paused`, e `skipped`, quantos outros horários do mesmo trecho foram
-  pulados com ele) — no `GET /workflows`, no `GET /workflows/:id` e no `workflow.definitionChanged`.
-  Disparar ou perder um horário é a mudança `rescheduled`, com o bloco como ficou. O bloco é opcional
-  e anulável: `null` para outro gatilho ou sem versão ativa, ausente num backend de antes do plano 37.
+  vigor, `nextFireAt` (`null` enquanto o interruptor global do dono está ligado), `lastFiredAt` e
+  `missed[]` (até 20, o mais novo primeiro: `at`, `reason`
+  `backendDown`·`concurrency`·`paused`·`rate`·`workspaceBusy`, e `skipped`, quantos outros horários do
+  mesmo trecho foram pulados com ele) — no `GET /workflows`, no `GET /workflows/:id`, na resposta da
+  ativação e no `workflow.definitionChanged`. Gravar o horário na ativação, disparar ou perder um
+  horário é a mudança `rescheduled`, com o bloco como ficou; as outras mudanças não levam o bloco (o
+  cliente relê). O bloco é opcional e anulável: `null` para outro gatilho ou sem versão ativa, ausente
+  num backend de antes do plano 37 ([37 · D-49, D-50](../../plans/37-workflow-mail-webhook-schedule/decisions.md#f3--agendamento)).
 - **A falha de entrega** de um `email.send` ou de um `webhook.call` é o `kind` `deliveryFailed` do erro
   da execução, com `params.channel` (`mail`·`webhook`) e `params.outcome`
   ([04-errors-and-http](04-errors-and-http.md#achados-da-validação-de-um-workflow--email-webhook-e-agendamento)),

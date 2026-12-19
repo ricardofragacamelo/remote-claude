@@ -123,6 +123,8 @@ export const EVENT_KINDS: ReadonlyMap<string, EventKind> = new Map(
     // The mail and the webhook of plan 37 (B-06, B-07): a test mail, and a workflow's delivery.
     'mail.testSent': kind(Mail, 'audit.eventKind.mailTestSent'),
     'workflow.delivered': kind(Send, 'audit.eventKind.workflowDelivered'),
+    // A time of a schedule that did not fire (plan 37, B-13): skipped and recorded, never run late.
+    'workflow.scheduleMissed': kind(History, 'audit.eventKind.workflowScheduleMissed'),
   }),
 );
 

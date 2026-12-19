@@ -16,6 +16,10 @@ import {
   QuestionAnswerAction,
   Activations,
   FolderTriggers,
+  ScheduleFiring,
+  ScheduleTriggers,
+  WORKFLOW_SCHEDULES,
+  WorkflowScheduleReads,
   WorkflowActionRegistry,
   WorkflowBootRecovery,
   WorkflowRunExecutor,
@@ -98,6 +102,7 @@ import type {
   WorkflowInstallation,
   WorkflowRepository,
   WorkflowRunRepository,
+  WorkflowSchedules,
   WorkflowTrail,
 } from '@application/workflow';
 import {
@@ -207,6 +212,9 @@ import {
   WorkflowTriggerSweepJob,
   WorkflowTriggersBoot,
 } from '../jobs/workflow-jobs';
+import { WorkflowScheduleJob } from '../jobs/workflow-schedule.job';
+import { DrizzleWorkflowSchedules } from '@adapter/outbound/persistence/workflow/drizzle-workflow-schedules';
+import { SCHEDULE_CALENDAR } from '@adapter/outbound/workflow/croner-next-fire';
 import { AgentSettingsModule } from './agent-settings.module';
 import { AuditModule } from './audit.module';
 import { AuthModule } from './auth.module';
@@ -552,6 +560,64 @@ const INSTALLATION = Symbol('WorkflowInstallation');
           config.workflow.maxWatchers,
         ),
     },
+    // Plan 37, F3: the schedules — their rows, written by the activation; the pass of their job.
+    { provide: WORKFLOW_SCHEDULES, useClass: DrizzleWorkflowSchedules },
+    {
+      provide: ScheduleTriggers,
+      inject: [TriggerIndex, WORKFLOW_SCHEDULES, CLOCK, WORKFLOW_REPOSITORY, BusWorkflowNotices],
+      useFactory: (
+        index: TriggerIndex,
+        schedules: WorkflowSchedules,
+        clock: Clock,
+        workflows: WorkflowRepository,
+        changes: BusWorkflowNotices,
+      ) => new ScheduleTriggers(index, schedules, SCHEDULE_CALENDAR, clock, workflows, changes),
+    },
+    {
+      provide: WorkflowScheduleReads,
+      inject: [WORKFLOW_SCHEDULES, WORKFLOW_REPOSITORY],
+      useFactory: (schedules: WorkflowSchedules, workflows: WorkflowRepository) =>
+        new WorkflowScheduleReads(schedules, workflows),
+    },
+    {
+      provide: ScheduleFiring,
+      inject: [
+        WORKFLOW_SCHEDULES,
+        WORKFLOW_RUN_REPOSITORY,
+        TriggerIndex,
+        WorkflowTriggers,
+        WORKFLOW_REPOSITORY,
+        CLOCK,
+        BusWorkflowNotices,
+        AuditWorkflowTrail,
+        APP_CONFIG,
+      ],
+      useFactory: (
+        schedules: WorkflowSchedules,
+        runs: WorkflowRunRepository,
+        index: TriggerIndex,
+        triggers: WorkflowTriggers,
+        workflows: WorkflowRepository,
+        clock: Clock,
+        notices: BusWorkflowNotices,
+        trail: WorkflowTrail,
+        config: AppConfig,
+      ) =>
+        new ScheduleFiring({
+          schedules,
+          runs,
+          index,
+          triggers,
+          workflows,
+          next: SCHEDULE_CALENDAR.next,
+          clock,
+          notices,
+          trail,
+          changes: notices,
+          // Read live: the cadence changes on the settings screen (D-27).
+          tickMs: () => config.workflow.scheduleTickMs,
+        }),
+    },
     {
       provide: WorkflowDefinitions,
       inject: [
@@ -565,6 +631,7 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         AuditWorkflowTrail,
         WorkflowRunControls,
         BusWorkflowNotices,
+        ScheduleTriggers,
       ],
       useFactory: (
         workflows: WorkflowRepository,
@@ -577,13 +644,14 @@ const INSTALLATION = Symbol('WorkflowInstallation');
         trail: WorkflowTrail,
         controls: WorkflowRunControls,
         changes: BusWorkflowNotices,
+        schedules: ScheduleTriggers,
       ) =>
         new WorkflowDefinitions(
           workflows,
           validator,
           ids,
           clock,
-          new Activations(index, [folders]),
+          new Activations(index, [folders, schedules]),
           held,
           trail,
           controls,
@@ -1241,9 +1309,24 @@ const INSTALLATION = Symbol('WorkflowInstallation');
     },
     {
       provide: WorkflowTriggersBoot,
-      inject: [TriggerIndex, FolderTriggers],
-      useFactory: (index: TriggerIndex, folders: FolderTriggers) =>
-        new WorkflowTriggersBoot(index, folders),
+      inject: [TriggerIndex, FolderTriggers, ScheduleTriggers, ScheduleFiring, CLOCK],
+      useFactory: (
+        index: TriggerIndex,
+        folders: FolderTriggers,
+        triggers: ScheduleTriggers,
+        firing: ScheduleFiring,
+        clock: Clock,
+      ) => new WorkflowTriggersBoot(index, folders, { triggers, firing, clock }),
+    },
+    {
+      provide: WorkflowScheduleJob,
+      inject: [ScheduleFiring, SCHEDULER, LOGGER, APP_CONFIG],
+      useFactory: (
+        firing: ScheduleFiring,
+        scheduler: Scheduler,
+        logger: Logger,
+        config: AppConfig,
+      ) => new WorkflowScheduleJob(firing, scheduler, logger, config.workflow),
     },
     // The exchange of runs (plan 33, F1): the snapshots and the export, the retention and its job.
     { provide: DrizzleRunSnapshots, useClass: DrizzleRunSnapshots },

@@ -454,6 +454,36 @@ describe('the notices of the runs, sent — plan 32, B-24', () => {
     expect(lost).toHaveLength(1);
     expect(log.withOp('notification.record').map((line) => line.level)).toEqual(['debug', 'warn']);
   });
+
+  it('tells the owner of a missed time of a schedule, and logs a failure to — plan 37, S-85', async () => {
+    const log = new RecordingLogger();
+    const told: unknown[] = [];
+    const miss = {
+      at: new Date('2026-12-18T11:00:00.000Z'),
+      reason: 'paused',
+      skipped: 0,
+    } as const;
+    const ok = new NotifyOnWorkflowRun(
+      {
+        scheduleMissed: (...args: unknown[]) => (told.push(args), Promise.resolve()),
+      } as unknown as NotifyWorkflowRunUseCase,
+      log.logger,
+    );
+    ok.scheduleMissed({ userId: 'auth|owner', workflowId: 'wf-1', workflow: 'Nightly', miss });
+    const failing = new NotifyOnWorkflowRun(
+      {
+        scheduleMissed: () => Promise.reject(new Error('db')),
+      } as unknown as NotifyWorkflowRunUseCase,
+      log.logger,
+    );
+    failing.scheduleMissed({ userId: 'auth|owner', workflowId: 'wf-2', workflow: 'W', miss });
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(told).toEqual([[expect.anything(), 'wf-1', { workflow: 'Nightly', ...miss }]]);
+    expect(
+      log.withOp('notification.record').filter((line) => line['kind'] === 'workflowScheduleMissed'),
+    ).toHaveLength(2);
+  });
 });
 
 describe('the diagnostic and the payload of the runs — plan 32, B-23, B-24', () => {

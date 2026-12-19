@@ -255,6 +255,16 @@ describe('the configuration of the process on the screen (ADR-033)', () => {
       expect(webhook).toEqual({ timeoutMs: 2_500, maxResponseBytes: 4_096 });
     });
 
+    it('puts the cadence of the schedules in force in the object the job holds — plan 37, D-27', () => {
+      const { live, config } = boot();
+      const workflow = config.workflow;
+
+      live.applyRuntime({ RC_WORKFLOW_SCHEDULE_TICK_MS: '5000' });
+
+      expect(config.workflow).toBe(workflow);
+      expect(workflow.scheduleTickMs).toBe(5_000);
+    });
+
     it('keeps the boot value of a restart variable — S-27', () => {
       const { live, config } = boot();
 

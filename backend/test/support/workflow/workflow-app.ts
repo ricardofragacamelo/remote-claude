@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import type { TestingModuleBuilder } from '@nestjs/testing';
 import request from 'supertest';
 
 import { QUERY_FACTORY } from '@adapter/outbound/engines/claude/query.factory';
@@ -24,7 +25,11 @@ export type MutableScript = { -readonly [K in keyof ScriptOptions]: ScriptOption
  * The real application over PostgreSQL, the identity server and the scripted SDK — what the suites of
  * plan 32, F5 drive their workflows through: the routes, the bus, the sessions and the box.
  */
-export async function startWorkflowApp(environment: Readonly<Record<string, string>> = {}) {
+export async function startWorkflowApp(
+  environment: Readonly<Record<string, string>> = {},
+  // More providers to replace — a clock a suite moves by hand (plan 37, F3).
+  customise: (builder: TestingModuleBuilder) => TestingModuleBuilder = (builder) => builder,
+) {
   const database: DisposablePostgres = await startPostgres();
   const identity: IdentityServer = await startIdentityServer();
   const allowlist = writeTestAllowlist([SUBJECT]);
@@ -33,7 +38,7 @@ export async function startWorkflowApp(environment: Readonly<Record<string, stri
   const harness: TestApp = await startTestApp(
     database.url,
     identity,
-    (builder) => builder.overrideProvider(QUERY_FACTORY).useValue(sdk.createQuery),
+    (builder) => customise(builder.overrideProvider(QUERY_FACTORY).useValue(sdk.createQuery)),
     allowlist,
     environment,
   );

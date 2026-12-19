@@ -35,6 +35,7 @@ export {
   workflowRunItems,
   workflowRunSteps,
   workflowRuns,
+  workflowSchedules,
   workflowSettings,
   workflowTriggerKeys,
   workflowVersions,

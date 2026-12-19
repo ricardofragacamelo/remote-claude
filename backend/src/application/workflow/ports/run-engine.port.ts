@@ -86,7 +86,8 @@ export type WorkflowTrailKind =
   | 'workflow.builderOpened'
   | 'workflow.builderProposed'
   | 'workflow.builderClosed'
-  | 'workflow.delivered';
+  | 'workflow.delivered'
+  | 'workflow.scheduleMissed';
 
 /** One fact for the trail: who, about what, and the metadata — never a prompt or a text. */
 export interface WorkflowTrailEntry {

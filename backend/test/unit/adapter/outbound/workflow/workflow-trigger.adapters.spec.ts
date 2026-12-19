@@ -5,7 +5,9 @@ import {
   BusWorkflowNotices,
   LoggingAdmissionObserver,
   RECENT_DISCARDS,
+  WORKFLOW_DEFINITION_CHANGED,
   WORKFLOW_RUN_ADMITTED,
+  WORKFLOW_SCHEDULE_MISSED,
   WORKFLOW_WATCH_LOST,
 } from '@adapter/outbound/workflow/workflow-observers';
 import { WorkflowTriggerListeners } from '@adapter/outbound/workflow/workflow-trigger.listeners';
@@ -159,5 +161,55 @@ describe('what is said of a trigger refused and of a folder lost — plan 32, B-
     expect(() =>
       new BusWorkflowNotices(emitter, log.logger).watchLost('u', 'w', '/x'),
     ).not.toThrow();
+  });
+});
+
+describe('what is said of a schedule — plan 37, B-13, B-14', () => {
+  const miss = {
+    at: new Date('2026-12-18T11:00:00.000Z'),
+    reason: 'backendDown',
+    skipped: 2,
+  } as const;
+
+  it('puts a missed time on the bus, logged at info, and survives a listener that fails — S-85', () => {
+    const emitter = new EventEmitter2();
+    const heard: unknown[] = [];
+    emitter.on(WORKFLOW_SCHEDULE_MISSED, (event) => heard.push(event));
+    const log = new RecordingLogger();
+    new BusWorkflowNotices(emitter, log.logger).scheduleMissed('auth|owner', 'w1', 'Nightly', miss);
+
+    expect(heard).toEqual([{ userId: 'auth|owner', workflowId: 'w1', workflow: 'Nightly', miss }]);
+    expect(log.withOp('workflow.scheduleMissed')[0]).toMatchObject({
+      level: 'info',
+      at: '2026-12-18T11:00:00.000Z',
+      reason: 'backendDown',
+    });
+
+    emitter.on(WORKFLOW_SCHEDULE_MISSED, () => {
+      throw new Error('boom');
+    });
+    new BusWorkflowNotices(emitter, log.logger).scheduleMissed('u', 'w', 'W', miss);
+    expect(log.withOp('workflow.scheduleMissed').at(-1)?.level).toBe('error');
+  });
+
+  it('carries the schedule only with the change that has one — S-91', () => {
+    const emitter = new EventEmitter2();
+    const heard: unknown[] = [];
+    emitter.on(WORKFLOW_DEFINITION_CHANGED, (event) => heard.push(event));
+    const notices = new BusWorkflowNotices(emitter, new RecordingLogger().logger);
+    const schedule = {
+      cron: '0 9 * * *',
+      timezone: 'UTC',
+      nextFireAt: '2026-12-19T09:00:00.000Z',
+      lastFiredAt: null,
+      missed: [],
+    };
+    notices.changed('auth|owner', 'w1', 'rescheduled', 2, schedule);
+    notices.changed('auth|owner', 'w1', 'activated', 2);
+
+    expect(heard).toEqual([
+      { userId: 'auth|owner', workflowId: 'w1', change: 'rescheduled', version: 2, schedule },
+      { userId: 'auth|owner', workflowId: 'w1', change: 'activated', version: 2 },
+    ]);
   });
 });

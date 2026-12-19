@@ -9,6 +9,9 @@ import type {
   WorkflowNotices,
   RunGraphObserver,
   RunImportNotices,
+  ScheduleMiss,
+  ScheduleNotices,
+  ScheduleView,
   StoredRunHead,
 } from '@application/workflow';
 import { LOGGER, type Logger } from '@shared/logging/logger';
@@ -76,6 +79,17 @@ export interface RecentDiscard {
 /** The name on the bus of a watched folder that went away (plan 32, B-48). */
 export const WORKFLOW_WATCH_LOST = 'workflow.watchLost';
 
+/** The name on the bus of a time of a `schedule` that did not fire (plan 37, B-13). */
+export const WORKFLOW_SCHEDULE_MISSED = 'workflow.scheduleMissed';
+
+/** What `workflow.scheduleMissed` carries on the bus: whose, which workflow, and the miss. */
+export interface WorkflowScheduleMissedEvent {
+  readonly userId: string;
+  readonly workflowId: string;
+  readonly workflow: string;
+  readonly miss: ScheduleMiss;
+}
+
 /**
  * Every run the admission refused, logged and counted by reason (plan 32, B-18) — never silent; the
  * diagnostics of plan 18 read the counts and the newest ones. The log says the workflow, the event
@@ -131,7 +145,12 @@ export interface WorkflowDefinitionChangedEvent {
   readonly workflowId: string | null;
   readonly change: DefinitionChange;
   readonly version: number | null;
+  /** The schedule after a `rescheduled` (plan 37, B-14) — absent for every other change. */
+  readonly schedule?: ScheduleView;
 }
+
+/** What a change of a workflow is said with — the port's own arguments. */
+type ChangedArguments = Parameters<WorkflowChanges['changed']>;
 
 /** A run of a user was imported, on the bus (plan 33, B-15). */
 export const WORKFLOW_RUN_IMPORTED = 'workflow.runImported';
@@ -147,7 +166,9 @@ export interface WorkflowRunImportedEvent {
  * `warn` and put on the bus, where the notices hear of it (plan 32, B-48, S-247).
  */
 @Injectable()
-export class BusWorkflowNotices implements WorkflowNotices, WorkflowChanges, RunImportNotices {
+export class BusWorkflowNotices
+  implements WorkflowNotices, WorkflowChanges, RunImportNotices, ScheduleNotices
+{
   constructor(
     @Inject(EventEmitter2) private readonly emitter: EventEmitter2,
     @Inject(LOGGER) private readonly logger: Logger,
@@ -164,18 +185,37 @@ export class BusWorkflowNotices implements WorkflowNotices, WorkflowChanges, Run
     this.emitter.emit(WORKFLOW_RUN_IMPORTED, event);
   }
 
-  changed(
-    userId: string,
-    workflowId: string | null,
-    change: DefinitionChange,
-    version: number | null,
-  ): void {
-    const event: WorkflowDefinitionChangedEvent = { userId, workflowId, change, version };
+  changed(...[userId, workflowId, change, version, schedule]: ChangedArguments): void {
+    const event: WorkflowDefinitionChangedEvent = {
+      userId,
+      workflowId,
+      change,
+      version,
+      ...(schedule === undefined ? {} : { schedule }),
+    };
     this.logger.debug(
       { op: 'workflow.definition', layer: 'adapter', workflowId, change, version },
       'a workflow changed',
     );
     this.emitter.emit(WORKFLOW_DEFINITION_CHANGED, event);
+  }
+
+  /** A time of a schedule did not fire (B-13): logged, and on the bus for the centre (S-85). */
+  scheduleMissed(userId: string, workflowId: string, workflow: string, miss: ScheduleMiss): void {
+    const at = miss.at.toISOString();
+    this.logger.info(
+      { op: 'workflow.scheduleMissed', layer: 'adapter', workflowId, at, reason: miss.reason },
+      'a time of a schedule did not fire',
+    );
+    const event: WorkflowScheduleMissedEvent = { userId, workflowId, workflow, miss };
+    try {
+      this.emitter.emit(WORKFLOW_SCHEDULE_MISSED, event);
+    } catch (error) {
+      this.logger.error(
+        { op: 'workflow.scheduleMissed', layer: 'adapter', workflowId, err: error },
+        `a consumer of ${WORKFLOW_SCHEDULE_MISSED} failed`,
+      );
+    }
   }
 
   watchLost(userId: string, workflowId: string, folder: string): void {

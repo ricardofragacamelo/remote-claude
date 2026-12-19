@@ -65,6 +65,8 @@ describe('migration 0041 — the workflows', () => {
       'workflow_run_logs',
       'workflow_run_steps',
       'workflow_runs',
+      // The schedules of plan 37 (migration 0059).
+      'workflow_schedules',
       'workflow_settings',
       'workflow_trigger_keys',
       'workflow_versions',

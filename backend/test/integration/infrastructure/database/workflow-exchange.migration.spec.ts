@@ -57,6 +57,7 @@ describe('migration 0044 — the exchange of workflows in the trail', () => {
         'installationSetting.reset',
         'mail.testSent',
         'workflow.delivered',
+        'workflow.scheduleMissed',
       ].includes(kind),
   );
 

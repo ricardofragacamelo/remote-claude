@@ -492,3 +492,26 @@ export type {
   WebhookRequest,
   WebhookResult,
 } from './ports/webhook-caller.port';
+// Plan 37, F3: the schedule of a workflow — its row, the activation that writes it, the job's pass.
+export { MAX_SCHEDULE_MISSES, WORKFLOW_SCHEDULES } from './ports/workflow-schedules.port';
+export type {
+  NewSchedule,
+  ScheduleMiss,
+  ScheduleMissReason,
+  ScheduleMissView,
+  ScheduleMove,
+  ScheduleView,
+  StoredSchedule,
+  WorkflowSchedules,
+} from './ports/workflow-schedules.port';
+export type { ScheduleNotices } from './ports/workflow-activations.port';
+export { ScheduleTriggers, scheduleViewOf, WorkflowScheduleReads } from './schedule-triggers';
+export type { ScheduleCalendar } from './schedule-triggers';
+export {
+  dueTimes,
+  MAX_DUE_TIMES,
+  ScheduleFiring,
+  scheduleEventId,
+  stallLimitMs,
+} from './schedule-firing';
+export type { DueTimes, PassOutcome, PassReport, ScheduleFiringPorts } from './schedule-firing';

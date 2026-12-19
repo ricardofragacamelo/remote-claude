@@ -157,6 +157,9 @@ export const AUDIT_EVENT_KINDS = [
   // outcome. Never a subject, a body or an address.
   'mail.testSent',
   'workflow.delivered',
+  // A time of a `schedule` that did not fire (plan 37, B-13): when, why, and how many others it
+  // skipped with it — never run late (D-05).
+  'workflow.scheduleMissed',
 ] as const;
 
 export type AuditEventKind = (typeof AUDIT_EVENT_KINDS)[number];

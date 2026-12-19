@@ -90,6 +90,15 @@ function centreMessage(notice: WorkflowRunNoticePush): {
  * of theirs is watching that run**: they have already seen it. The words are ours, with the
  * workflow's name and the count of steps; never what a step said.
  */
+/** The words of a missed time of a schedule, by why (plan 37, B-13) — any other is the plain one. */
+const SCHEDULE_MISSED: Readonly<Record<string, string>> = {
+  backendDown: 'notification.workflow.scheduleMissedBackendDown',
+  concurrency: 'notification.workflow.scheduleMissedConcurrency',
+  paused: 'notification.workflow.scheduleMissedPaused',
+  rate: 'notification.workflow.scheduleMissedRate',
+  workspaceBusy: 'notification.workflow.scheduleMissedWorkspaceBusy',
+};
+
 export class NotifyWorkflowRunUseCase {
   constructor(
     private readonly record: RecordNotificationUseCase,
@@ -209,6 +218,30 @@ export class NotifyWorkflowRunUseCase {
    * The folder a workflow watches went away (plan 32, B-48, S-247): said in the centre — once per
    * workflow and instant —, with the folder; it is watched again when it comes back.
    */
+  /**
+   * A time of a `schedule` did not fire (plan 37, B-13, S-85): said in the centre, at low priority and
+   * with no push — one entry per miss, worded by why, with how many times it stands for.
+   */
+  async scheduleMissed(
+    userId: UserId,
+    workflowId: string,
+    missed: {
+      readonly workflow: string;
+      readonly at: Date;
+      readonly reason: string;
+      readonly skipped: number;
+    },
+  ): Promise<void> {
+    await this.record.execute({
+      userId,
+      clientId: `workflow-missed-${workflowId}-${String(missed.at.getTime())}`,
+      severity: 'info',
+      messageKey: SCHEDULE_MISSED[missed.reason] ?? 'notification.workflow.scheduleMissed',
+      params: { workflow: missed.workflow, times: missed.skipped + 1 },
+      count: 1,
+    });
+  }
+
   async watchLost(userId: UserId, workflowId: string, folder: string, at: Date): Promise<void> {
     await this.record.execute({
       userId,

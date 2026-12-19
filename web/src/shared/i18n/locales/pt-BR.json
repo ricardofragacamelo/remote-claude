@@ -594,7 +594,13 @@
       "itemDone": "{{workflow}}: o lote “{{label}}” foi concluído.",
       "itemDoneNumber": "{{workflow}}: o lote {{number}} foi concluído.",
       "itemFailed": "{{workflow}}: o lote “{{label}}” falhou.",
-      "itemFailedNumber": "{{workflow}}: o lote {{number}} falhou."
+      "itemFailedNumber": "{{workflow}}: o lote {{number}} falhou.",
+      "scheduleMissed": "{{workflow}}: um horário agendado não rodou. Ele foi pulado, não roda depois.",
+      "scheduleMissedBackendDown": "{{workflow}}: horários agendados pulados enquanto o servidor estava desligado: {{times}}. Eles não rodam depois.",
+      "scheduleMissedConcurrency": "{{workflow}}: um horário agendado foi pulado — a execução anterior ainda estava rodando.",
+      "scheduleMissedPaused": "{{workflow}}: um horário agendado foi pulado — seus workflows estão pausados.",
+      "scheduleMissedRate": "{{workflow}}: um horário agendado foi pulado — o workflow já iniciou o máximo de execuções desta hora.",
+      "scheduleMissedWorkspaceBusy": "{{workflow}}: um horário agendado foi pulado — outra execução estava trabalhando na pasta dele."
     }
   },
   "permission": {
@@ -1260,7 +1266,8 @@
       "installationSettingChanged": "A variável {{subject}} da instalação foi alterada na tela de configuração.",
       "installationSettingReset": "A variável {{subject}} da instalação voltou ao padrão.",
       "mailTestSent": "Você mandou a si mesmo um email de teste.",
-      "workflowDelivered": "O workflow «{{subject}}» mandou um email ou chamou um webhook."
+      "workflowDelivered": "O workflow «{{subject}}» mandou um email ou chamou um webhook.",
+      "workflowScheduleMissed": "Um horário agendado do workflow «{{subject}}» não rodou, e foi pulado."
     },
     "eventFile": {
       "restore": "restaurado",
@@ -5462,7 +5469,10 @@
       "mailNotConfigured": "Este servidor ainda não envia email, então um passo que manda email não pode rodar. Quem administra o servidor define o servidor de email nas variáveis de ambiente.",
       "contentWithoutOptIn": "{{path}} é o que uma sessão ou outro serviço escreveu ({{field}}). Para enviá-lo, ligue “incluir conteúdo” neste passo.",
       "webhookNotAllowed": "{{url}} não está dentro de um webhook que a instalação liberou para você. Use um endereço dentro de uma das entradas da allowlist, ou peça a quem cuida desta máquina para incluí-lo.",
-      "webhookBodyNotJson": "O corpo não forma um JSON válido. Escreva-o como JSON: um valor entre aspas vira texto; fora das aspas, vira um valor JSON."
+      "webhookBodyNotJson": "O corpo não forma um JSON válido. Escreva-o como JSON: um valor entre aspas vira texto; fora das aspas, vira um valor JSON.",
+      "scheduleInvalid": "Não dá para ler esta agenda. O cron tem cinco campos — minuto, hora, dia do mês, mês, dia da semana —, cada um um número, uma lista, um intervalo ou um passo dentro da sua faixa, numa data que existe; o fuso, quando escrito, é um nome IANA como America/Sao_Paulo.",
+      "scheduleTooFrequent": "Esta agenda dispara {{perHour}} vezes numa hora, mais que as {{limit}} execuções por hora que este workflow pode iniciar. Espace os horários, ou aumente o maxRunsPerHour.",
+      "scheduleWhere": "{{path}} não filtra uma agenda: uma agenda não tem sessão nem pasta. Filtre por firedAt, ou deixe o where de fora."
     },
     "warning": {
       "capabilityMissing": "{{engine}} não tem {{capability}}: este gatilho nunca vai disparar nele.",
@@ -8020,7 +8030,7 @@
       "workflowRunImportMaxEntries": "Baixar recusa importações com muitas execuções ou arquivos; subir permite importações maiores, que levam mais tempo para processar.",
       "workflowRunImportMaxRatio": "Baixar pode recusar conteúdo muito compressível, como logs de texto longos; subir enfraquece a proteção contra arquivos feitos para lotar memória ou disco.",
       "workflowRunLogMaxBytes": "Subir preserva mais dos logs longos, ocupando mais espaço no banco e em disco; baixar economiza espaço, mas perde mais do meio das execuções longas.",
-      "workflowScheduleTickMs": "Baixar começa as execuções agendadas mais perto do horário, com mais leituras do banco; subir deixa que comecem mais tarde.",
+      "workflowScheduleTickMs": "Baixar começa as execuções agendadas mais perto do horário, com mais leituras do banco; subir deixa que comecem mais tarde. Um horário que o servidor não pôde olhar por três intervalos e um minuto é pulado e registrado como perdido, nunca roda atrasado.",
       "permissionTimeoutMs": "Valores menores negam os pedidos mais cedo, e o agente para com mais frequência quando ninguém está acompanhando. Valores maiores deixam o agente parado por mais tempo à espera de uma resposta pela web ou pelo celular.",
       "questionTimeoutMs": "Quando o prazo acaba, o agente é avisado de que a pergunta ficou sem resposta e de que não deve presumir uma. Valores menores fazem o agente seguir sem resposta mais cedo; valores maiores o mantêm parado por mais tempo.",
       "permissionExtensionMs": "Valores maiores dão mais tempo a cada clique em prorrogar; valores menores fazem cada prorrogação render menos, e o pedido pode ser negado mais cedo.",

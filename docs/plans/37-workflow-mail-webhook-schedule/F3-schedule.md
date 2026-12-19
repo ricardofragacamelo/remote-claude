@@ -22,7 +22,7 @@ classe `runtime` ([D-27](decisions.md#f0--normas-e-contrato)).
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-11 — O horário, puro 🔲
+### B-11 — O horário, puro ✅
 
 Em `domain/workflow/services/schedule.ts`, sem framework, com a biblioteca da
 [D-14](decisions.md#f3--agendamento) atrás de uma função injetada:
@@ -42,7 +42,7 @@ Em `domain/workflow/services/schedule.ts`, sem framework, com a biblioteca da
 
 Unit de cada caso, com instantes fixos — nenhum teste depende do relógio da máquina.
 
-### B-12 — Horários gravados e a ativação 🔲
+### B-12 — Horários gravados e a ativação ✅
 
 - Migration `workflow_schedules`: `workflow_id`, `version`, `cron`, `timezone`, `next_fire_at`,
   `last_fired_at`, `last_evaluated_at`.
@@ -56,7 +56,7 @@ Unit de cada caso, com instantes fixos — nenhum teste depende do relógio da m
 
 Unit da reação a cada evento de ativação; integração com o banco.
 
-### B-13 — O job 🔲
+### B-13 — O job ✅
 
 `infrastructure/jobs/workflow-schedule.job.ts`, um `PeriodicJob` com o intervalo
 `RC_WORKFLOW_SCHEDULE_TICK_MS`:
@@ -78,7 +78,7 @@ Unit da reação a cada evento de ativação; integração com o banco.
 
 Unit da decisão de disparar/pular; integração com o banco e o motor do 32 com o relógio injetado.
 
-### B-14 — O horário nos clientes 🔲
+### B-14 — O horário nos clientes ✅
 
 - O bloco `schedule` (B-02) sai no `GET /workflows`, no `GET /workflows/:id` e no
   `workflow.definitionChanged` quando muda (ativar, disparar, perder).

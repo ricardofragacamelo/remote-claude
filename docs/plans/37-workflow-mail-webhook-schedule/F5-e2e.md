@@ -6,6 +6,18 @@ Plano: [37 — Email, webhook e agendamento](README.md) · Cenários: [scenarios
 **Entrega:** email, webhook e agendamento provados pela porta do usuário — o web e o app —, contra
 dublês do SMTP e do receptor de webhook no stack de e2e, sem rede de fora e sem esperar o relógio.
 
+**Desde a F3 (2026-12-18):** a tabela é `workflow_schedules` (migration `0059`), uma linha por
+workflow com agenda ativa (`workflow_id` é a chave). O job lê `next_fire_at <= now()` a cada
+`RC_WORKFLOW_SCHEDULE_TICK_MS` (de 1 000 a 300 000 ms; `runtime`, vai por `--set`). Para **disparar**:
+`UPDATE workflow_schedules SET next_fire_at = now() - interval '1 second'` — com o `last_evaluated_at`
+que o job já mantém (ele o regrava a cada passo só nas linhas não vencidas) ou um recente; use um cron
+cujo horário seguinte esteja longe (`0 9 * * *`), porque dois horários vencidos de uma vez são
+perdidos. Para **perder** (`backendDown`): grave também `last_evaluated_at = now() - interval '1 hour'`
+(mais que três intervalos e um minuto). Um horário de antes do boot do backend também é perdido. A
+execução disparada tem `trigger.on: schedule` e `trigger.data.firedAt` = o `next_fire_at` gravado;
+o mesmo `next_fire_at` gravado de novo não dispara de novo (a chave `schedule:<workflow>:<horário>`)
+— grave outro instante ([D-45](decisions.md#f3--agendamento), [D-46](decisions.md#f3--agendamento)).
+
 ---
 
 ## Tarefas

@@ -140,47 +140,47 @@ a tasks. As seis dimensões têm cenário em cada fase de backend; nas fases de 
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-68 | `0 9 * * 1-5` em `America/Sao_Paulo`, numa sexta às 10h, dá segunda às 9h locais em UTC | eq | unit | — | B-11 | ⬜ |
-| S-69 | cron de 6 campos, campo fora de faixa, `timezone` escrito que não é IANA → `scheduleInvalid` com o campo | err | unit | `INVALID_INPUT` | B-11 | ⬜ |
-| S-70 | `nextFireAfter` exatamente no instante de um horário devolve o seguinte, não o mesmo | fron | unit | — | B-11 | ⬜ |
-| S-71 | horário de verão que adianta: `30 2 * * *` num fuso em que 2h30 não existe naquele dia dispara no primeiro instante válido depois, uma vez | fron | unit | — | B-11 | ⬜ |
-| S-72 | horário que se repete: `30 1 * * *` no dia em que 1h30 acontece duas vezes dispara uma vez, na primeira | fron | unit | — | B-11 | ⬜ |
-| S-73 | `*/6 * * * *` (10 por hora) com `maxRunsPerHour: 10` é válido; `*/5` (12) é `scheduleTooFrequent` | fron | unit | `INVALID_INPUT` | B-11 | ⬜ |
-| S-74 | `maxRunsPerHour` pedido acima do teto da instalação vale pelo teto no cálculo da frequência | fron | unit | — | B-11 | ⬜ |
-| S-75 | `where` sobre `firedAt` é aceito; `where` sobre `session.*` num gatilho `schedule` é inválido | err | unit | `INVALID_INPUT` | B-11 | ⬜ |
-| S-115 | `timezone` ausente: o horário é calculado no fuso do servidor, e a ativação grava esse fuso na linha de `workflow_schedules` — trocar o fuso do servidor depois não muda o horário até a próxima ativação ([D-13](decisions.md#f3--agendamento), revista pela [D-22](decisions.md#f0--normas-e-contrato)) | fron | unit | — | B-11, B-12 | ⬜ |
+| S-68 | `0 9 * * 1-5` em `America/Sao_Paulo`, numa sexta às 10h, dá segunda às 9h locais em UTC | eq | unit | — | B-11 | ✅ |
+| S-69 | cron de 6 campos, campo fora de faixa, `timezone` escrito que não é IANA → `scheduleInvalid` com o campo | err | unit | `INVALID_INPUT` | B-11 | ✅ |
+| S-70 | `nextFireAfter` exatamente no instante de um horário devolve o seguinte, não o mesmo | fron | unit | — | B-11 | ✅ |
+| S-71 | horário de verão que adianta: `30 2 * * *` num fuso em que 2h30 não existe naquele dia dispara no primeiro instante válido depois, uma vez | fron | unit | — | B-11 | ✅ |
+| S-72 | horário que se repete: `30 1 * * *` no dia em que 1h30 acontece duas vezes dispara uma vez, na primeira | fron | unit | — | B-11 | ✅ |
+| S-73 | `*/6 * * * *` (10 por hora) com `maxRunsPerHour: 10` é válido; `*/5` (12) é `scheduleTooFrequent` | fron | unit | `INVALID_INPUT` | B-11 | ✅ |
+| S-74 | `maxRunsPerHour` pedido acima do teto da instalação vale pelo teto no cálculo da frequência | fron | unit | — | B-11 | ✅ |
+| S-75 | `where` sobre `firedAt` é aceito; `where` sobre `session.*` num gatilho `schedule` é inválido | err | unit | `INVALID_INPUT` | B-11 | ✅ |
+| S-115 | `timezone` ausente: o horário é calculado no fuso do servidor, e a ativação grava esse fuso na linha de `workflow_schedules` — trocar o fuso do servidor depois não muda o horário até a próxima ativação ([D-13](decisions.md#f3--agendamento), revista pela [D-22](decisions.md#f0--normas-e-contrato)) | fron | unit | — | B-11, B-12 | ✅ |
 
 ## Horários gravados e a ativação — B-12
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-76 | ativar às 9h05 um workflow de `0 9 * * *` grava o próximo para amanhã às 9h — a das 9h de hoje não dispara | est | integration | — | B-12 | ⬜ |
-| S-77 | desativar e apagar removem a linha; reativar a refaz a partir de agora | est | integration | — | B-12 | ⬜ |
-| S-78 | ativar uma versão nova com outro cron troca a linha; uma versão sem `schedule` a remove | est | integration | — | B-12 | ⬜ |
-| S-79 | ativar a mesma versão duas vezes não duplica a linha | idem | integration | — | B-12 | ⬜ |
-| S-80 | pausar tudo mantém as linhas; o job pula e registra o horário como perdido por `paused` | est | integration | — | B-12 | ⬜ |
+| S-76 | ativar às 9h05 um workflow de `0 9 * * *` grava o próximo para amanhã às 9h — a das 9h de hoje não dispara | est | integration | — | B-12 | ✅ |
+| S-77 | desativar e apagar removem a linha; reativar a refaz a partir de agora | est | integration | — | B-12 | ✅ |
+| S-78 | ativar uma versão nova com outro cron troca a linha; uma versão sem `schedule` a remove | est | integration | — | B-12 | ✅ |
+| S-79 | ativar a mesma versão duas vezes não duplica a linha | idem | integration | — | B-12 | ✅ |
+| S-80 | pausar tudo mantém as linhas; o job pula e registra o horário como perdido por `paused` | est | integration | — | B-12 | ✅ |
 
 ## O job — B-13
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-81 | horário vencido → uma execução com `trigger.on: schedule` e `firedAt`; `next_fire_at` avança na mesma transação | eq | integration | — | B-13 | ⬜ |
-| S-82 | o backend cai depois de gravar a chave e antes de avançar `next_fire_at`: na volta, o mesmo horário não dispara de novo (`(workflowId, eventId)`) | idem | integration | — | B-13 | ⬜ |
-| S-83 | dois passos do job sobrepostos (um lento) disparam o horário uma vez só | conc | integration | — | B-13 | ⬜ |
-| S-84 | backend desligado das 8h às 12h com `0 9,10,11 * * *`: ao subir, nenhuma execução, um perdido (o das 11h, `backendDown`, "e mais 2"), e o próximo é amanhã às 9h | est | integration | — | B-13 | ⬜ |
-| S-85 | todo perdido gera entrada na central (`workflow.scheduleMissed`, sem push) e linha na trilha | eq | integration | — | B-13 | ⬜ |
-| S-86 | `concurrency: skip` com a execução anterior ainda rodando: não dispara, registra perdido por `concurrency` | eq | integration | — | B-13 | ⬜ |
-| S-87 | `concurrency: queue` com a anterior rodando: a nova entra na fila | eq | integration | — | B-13 | ⬜ |
-| S-88 | o `maxRunsPerHour` estourado por disparo manual somado ao agendado faz o agendado ser pulado com o motivo | fron | integration | — | B-13 | ⬜ |
-| S-89 | a execução agendada carrega o idioma da ativação | eq | unit | — | B-13 | ⬜ |
-| S-90 | uma falha do banco num passo é logada, e o passo seguinte roda normalmente | err | unit | — | B-13 | ⬜ |
+| S-81 | horário vencido → uma execução com `trigger.on: schedule` e `firedAt`; `next_fire_at` avança na mesma transação | eq | integration | — | B-13 | ✅ |
+| S-82 | o backend cai depois de gravar a chave e antes de avançar `next_fire_at`: na volta, o mesmo horário não dispara de novo (`(workflowId, eventId)`) | idem | integration | — | B-13 | ✅ |
+| S-83 | dois passos do job sobrepostos (um lento) disparam o horário uma vez só | conc | integration | — | B-13 | ✅ |
+| S-84 | backend desligado das 8h às 12h com `0 9,10,11 * * *`: ao subir, nenhuma execução, um perdido (o das 11h, `backendDown`, "e mais 2"), e o próximo é amanhã às 9h | est | integration | — | B-13 | ✅ |
+| S-85 | todo perdido gera entrada na central (`workflow.scheduleMissed`, sem push) e linha na trilha | eq | integration | — | B-13 | ✅ |
+| S-86 | `concurrency: skip` com a execução anterior ainda rodando: não dispara, registra perdido por `concurrency` | eq | integration | — | B-13 | ✅ |
+| S-87 | `concurrency: queue` com a anterior rodando: a nova entra na fila | eq | integration | — | B-13 | ✅ |
+| S-88 | o `maxRunsPerHour` estourado por disparo manual somado ao agendado faz o agendado ser pulado com o motivo | fron | integration | — | B-13 | ✅ |
+| S-89 | a execução agendada carrega o idioma da ativação | eq | unit | — | B-13 | ✅ |
+| S-90 | uma falha do banco num passo é logada, e o passo seguinte roda normalmente | err | unit | — | B-13 | ✅ |
 
 ## O horário nos clientes — B-14
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-91 | `GET /workflows/:id` traz `schedule` com `nextFireAt`, `lastFiredAt` e `missed[]`; disparar e perder emitem `workflow.definitionChanged` | eq | integration | — | B-14 | ⬜ |
-| S-92 | o 21º perdido tira o mais antigo da lista | fron | integration | — | B-14 | ⬜ |
+| S-91 | `GET /workflows/:id` traz `schedule` com `nextFireAt`, `lastFiredAt` e `missed[]`; disparar e perder emitem `workflow.definitionChanged` | eq | integration | — | B-14 | ✅ |
+| S-92 | o 21º perdido tira o mais antigo da lista | fron | integration | — | B-14 | ✅ |
 
 ## Web — B-15, B-16
 

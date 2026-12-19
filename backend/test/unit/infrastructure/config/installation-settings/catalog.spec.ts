@@ -266,10 +266,10 @@ describe('the variables of plan 37, declared before their readers — S-04, D-27
     expect(byKey.get(key)).toMatchObject({ apply: 'runtime', fileReason: null, secret: false });
   });
 
-  it('shows the cadence of the schedule as declared and read by nothing yet, and never as a secret', () => {
+  it('reads the cadence of the schedule from F3 on, at once, and never as a secret — D-27', () => {
     expect(byKey.get('RC_WORKFLOW_SCHEDULE_TICK_MS')).toMatchObject({
-      apply: 'file',
-      fileReason: 'unread',
+      apply: 'runtime',
+      fileReason: null,
       secret: false,
     });
   });

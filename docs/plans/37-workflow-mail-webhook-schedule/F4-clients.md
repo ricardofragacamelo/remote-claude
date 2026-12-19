@@ -12,6 +12,19 @@ o que foi perdido e por quê, e como remediar uma entrega que falhou.
 opções de `GET /webhooks/allowlist` — o catálogo de ações continua o mesmo para todos
 ([D-26](decisions.md#f0--normas-e-contrato)).
 
+**Desde a F3 (2026-12-18):** o bloco `schedule` (`WorkflowSchedule` gerado em TS e Dart) chega no
+`GET /workflows` (cada item), no `GET /workflows/:id`, na resposta de `POST /workflows/:id/activation`
+e no `workflow.definitionChanged` com `change: rescheduled` (gravar na ativação, disparar, perder) —
+`null` sem agenda; `nextFireAt` `null` com o interruptor global ligado; `missed[]` até 20, o mais novo
+primeiro, `reason` `backendDown`·`concurrency`·`paused`·`rate`·`workspaceBusy` (aberto: outro motivo
+se desenha genericamente) e `skipped`. Os dois clientes já relêem a lista em qualquer
+`definitionChanged`. Os textos da central (`notification.workflow.scheduleMissed*`), o tipo da trilha
+(`audit.eventKind.workflowScheduleMissed`) e os achados `workflow.error.scheduleInvalid`,
+`scheduleTooFrequent` e `scheduleWhere` já existem no web; **faltam**: os rótulos de cada `reason` na
+tela do workflow (web e app — o app não tem nenhum texto de agendamento ainda), o "e mais N" do
+`skipped`, o próximo e o último horário com o fuso, e a exibição dos três achados no campo do editor
+([D-49](decisions.md#f3--agendamento), [D-50](decisions.md#f3--agendamento)).
+
 ---
 
 ## Tarefas
