@@ -195,4 +195,4 @@ algo de verdade e sem que voltar uma versão ative algo sem revisão.
 | S-132 | executar do editor, onde mais falha, estimativa e permissões | eq | e2e | — | B-23 | ✅ |
 | S-133 | comparar versões, ativar com diff, voltar à anterior e a linha do tempo, com o axe | est | e2e | — | B-23 | ✅ |
 | S-139 | o editor com o modo Execução, a comparação de versões e a linha do tempo abertos não faz a página rolar, no desktop e no celular (`page-never-scrolls`, regra 15) | eq | e2e | — | B-23 | ✅ |
-| S-134 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com 0 | eq | e2e | — | B-24 | ⬜ |
+| S-134 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com 0 | eq | e2e | — | B-24 | ✅ |

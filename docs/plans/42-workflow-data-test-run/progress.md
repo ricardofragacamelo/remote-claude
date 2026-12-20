@@ -10,8 +10,8 @@ o [progresso geral](../progress.md). Não os mantenha à mão.
 
 ## Estado atual
 
-**Fase corrente:** F5 — o e2e e os portões completos (F0–F4 fechadas com `pnpm verify` verde em 2026-12-19)
-**Última atualização:** 2026-12-19
+**Fase corrente:** — plano concluído em 2026-12-20 (`pnpm verify:full` verde no ciclo 8 e `pnpm test:e2e:mobile` 70/70)
+**Última atualização:** 2026-12-20
 **Bloqueios:** nenhum
 
 ```
@@ -20,7 +20,7 @@ F1 ████████████████████ 100%   ✅ concl
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
 F4 ████████████████████ 100%   ✅ concluída
-F5 ██████████░░░░░░░░░░  50%   🔄 em andamento
+F5 ████████████████████ 100%   ✅ concluída
 ```
 
 ---
@@ -36,8 +36,8 @@ F5 ██████████░░░░░░░░░░  50%   🔄 em a
 | [F2](F2-backend-run.md) | B-07, B-08 | 2/2 | ✅ |
 | [F3](F3-web-data-test.md) | B-09…B-14 | 6/6 | ✅ |
 | [F4](F4-web-run-versions.md) | B-15…B-22 | 8/8 | ✅ |
-| [F5](F5-e2e.md) | B-23, B-24 | 1/2 | 🔄 |
-| **Total** | **B-01…B-24** | **23/24** | 🔄 |
+| [F5](F5-e2e.md) | B-23, B-24 | 2/2 | ✅ |
+| **Total** | **B-01…B-24** | **24/24** | ✅ |
 
 ---
 
@@ -45,7 +45,7 @@ F5 ██████████░░░░░░░░░░  50%   🔄 em a
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 151 | 1 | 0 | 150 | 0 |
+| [Matriz](scenarios.md) | 151 | 0 | 0 | 151 | 0 |
 
 ---
 
@@ -75,6 +75,7 @@ Um registro por **ciclo**, conforme o
 | 6 | 2026-12-19 | F5 | 9 (e2e) — 356 passaram, 2 falharam | S-221 (plano 32): a prévia da importação diz "Valid · 1 warning(s)" desde os avisos de boas práticas; S-107 (plano 40): a lista do "+" virada para cima cobria o botão, e a soltura do clique escolhia o primeiro item | o S-221 aceita os avisos; a lista se ancora na caixa inteira do "+" (D-26) — os dois specs verdes sozinhos | vermelho → reinício do portão 1 |
 | 7 | 2026-12-19 | F5 | 9 (e2e) — 369 passaram, 1 falhou | S-228 (plano 32) achou cinco execuções "Say hello": o S-139 semeava o `say-hello` e o executava, e as execuções ficam depois que o workflow é apagado | o workflow semeado do S-139 tem nome próprio ("Never scrolls"); `page-never-scrolls` e `workflow-engine` verdes juntos, na ordem do portão | vermelho → reinício do portão 1 |
 | 8 | 2026-12-19 | F5 | — | — | — | `pnpm verify:full` verde (portões 1–11; cobertura 1 961 s, integração 1 159 s, e2e 370 passaram em 1 354 s) |
+| 9 | 2026-12-20 | F5 | — | — | — | `pnpm test:e2e:mobile` 70/70 (a primeira tentativa caiu com a sessão; a stack, o emulador e os arquivos dela removidos antes de rodar de novo): plano concluído |
 
 ---
 
