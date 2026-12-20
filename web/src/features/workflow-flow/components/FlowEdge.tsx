@@ -6,6 +6,7 @@ import type { WorkflowGraphEdge } from '@remote-claude/contracts';
 
 import { cn } from '@/shared/lib/utils';
 import { EDGE_KEYS } from '../lib/flow-words';
+import type { InsertAt } from '../types/flow';
 
 /** What an edge of the canvas carries: the edge of the graph, and whether the run went through it. */
 export interface FlowEdgeData extends Record<string, unknown> {
@@ -16,7 +17,7 @@ export interface FlowEdgeData extends Record<string, unknown> {
   /** A link the text before did not have, in a comparison (plan 41, S-46). */
   readonly fresh?: boolean;
   /** The "+" in the middle pressed, at its place on the screen — absent where no step can go (B-07). */
-  readonly insert?: (at: { x: number; y: number }) => void;
+  readonly insert?: (at: InsertAt) => void;
 }
 
 export type FlowEdgeType = Edge<FlowEdgeData, 'flow'>;
@@ -65,9 +66,13 @@ function endName(id: string, words: { readonly trigger: string; readonly end: st
 }
 
 /** The point under the middle of [element], on the screen — where its list opens. */
-function belowOf(element: Element): { x: number; y: number } {
+function belowOf(element: Element): InsertAt {
   const box = element.getBoundingClientRect();
-  return { x: Math.round(box.left + box.width / 2), y: Math.round(box.bottom) };
+  return {
+    x: Math.round(box.left + box.width / 2),
+    y: Math.round(box.bottom),
+    height: Math.round(box.height),
+  };
 }
 
 /**
@@ -81,7 +86,7 @@ function InsertButton({
 }: {
   readonly edge: WorkflowGraphEdge;
   readonly at: { readonly x: number; readonly y: number };
-  onPress(at: { x: number; y: number }): void;
+  onPress(at: InsertAt): void;
 }): React.JSX.Element {
   const { t } = useTranslation();
   const words = { trigger: t('workflowFlow.kind.trigger'), end: t('workflowFlow.kind.end') };

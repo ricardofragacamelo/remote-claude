@@ -243,16 +243,16 @@ describe('"Available data" — plan 42, B-09, D-10', () => {
     ).toBeVisible();
   });
 
-  it('says it reads, and logs a copy the browser refused', async () => {
+  it('says it reads, and says a copy the browser refused, with the value to copy by hand', async () => {
     Object.assign(navigator, {
       clipboard: { writeText: vi.fn(() => Promise.reject(new Error('no'))) },
     });
     render(<DataPanel scope={{ items: null, error: null, loading: true }} options={OPTIONS} />);
     expect(screen.getByText(t('workflowEditor.data.loading'))).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: /run\.id/ }));
-    await waitFor(() => {
-      expect(screen.getByText(t('workflowEditor.data.how'))).toBeVisible();
-    });
+    expect(
+      await screen.findByText(t('workflowEditor.data.refused', { value: '{{ run.id }}' })),
+    ).toBeVisible();
   });
 });
 

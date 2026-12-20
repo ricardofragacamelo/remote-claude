@@ -130,7 +130,11 @@ describe('the "+" of a link — plan 40, B-07', () => {
     expect(editing.onInsertAsk).toHaveBeenCalledTimes(2);
     expect(editing.onInsertAsk).toHaveBeenLastCalledWith(
       expect.objectContaining({ from: 'first', to: 'second' }),
-      expect.objectContaining({ x: expect.any(Number), y: expect.any(Number) }),
+      expect.objectContaining({
+        x: expect.any(Number),
+        y: expect.any(Number),
+        height: expect.any(Number),
+      }),
     );
   });
 

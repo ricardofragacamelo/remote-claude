@@ -5489,7 +5489,7 @@
       "noteRepeated": "Another note already has the id {{id}}: only the first is drawn.",
       "sessionNeverClosed": "The session opened by {{step}} stays open on some way to the end: nothing closes it.",
       "failureUnhandled": "{{step}} can fail and nothing handles it: the run stops there. Add onError or remediations.",
-      "loopUnbounded": "The loop {{step}} has no maxVisits: it repeats up to the installation's ceiling.",
+      "loopUnbounded": "The loop {{step}} has no maxIterations: it repeats up to the installation's ceiling.",
       "deliveryUnhandled": "If the delivery of {{step}} fails, nothing handles it: the run waits for a person. Add onError or remediations.",
       "contentLeaving": "{{step}} sends the content of the conversation or of the project outside.",
       "scheduleFrequent": "The schedule fires {{perHour}} times an hour — more than once every 5 minutes, and each run costs.",
@@ -7079,6 +7079,7 @@
       "example": "e.g. {{example}}",
       "inserted": "Inserted {{value}}",
       "copied": "Copied {{value}}",
+      "refused": "Could not copy — select {{value}} and copy it by hand.",
       "unavailable": "The data of this step could not be read ({{reason}}): the fields offer the steps before and the inputs."
     },
     "dataGroup": {

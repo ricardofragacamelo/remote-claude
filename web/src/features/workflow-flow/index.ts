@@ -28,6 +28,7 @@ export type {
   ChangeMark,
   FailureBand,
   FailureMark,
+  InsertAt,
   Move,
   NodeMenuItem,
   WorkflowGraphViewProps,

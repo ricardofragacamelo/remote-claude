@@ -17,6 +17,18 @@ export interface FailureMark {
 /** What a step of a comparison is to the text before: new, taken out, or saying something else (plan 41). */
 export type ChangeMark = 'added' | 'removed' | 'changed';
 
+/**
+ * Where the "+" of a link was pressed, on the screen: the middle of its bottom, and how tall it is —
+ * the list it opens goes below it or, with no room, above it, never over it (the release of the
+ * press would choose what lies under it).
+ */
+export interface InsertAt {
+  readonly x: number;
+  readonly y: number;
+  /** The height of the "+" above [y] — none for a point. */
+  readonly height?: number;
+}
+
 /** What the canvas draws over the graph, and what it tells. */
 export interface WorkflowGraphViewProps {
   readonly graph: WorkflowGraph;
@@ -85,7 +97,7 @@ export interface CanvasEditing {
    * The "+" of a link pressed (B-07): the editor opens its list of actions at [at], on the screen —
    * outside the drawing, which may draw its links anew while the list is open.
    */
-  onInsertAsk(edge: WorkflowGraphEdge, at: { readonly x: number; readonly y: number }): void;
+  onInsertAsk(edge: WorkflowGraphEdge, at: InsertAt): void;
   /** The items of the menu of a node (B-08). */
   menuOf(id: string): readonly NodeMenuItem[];
   /** The step being renamed in place, and its end — `null` when it was given up (B-08). */

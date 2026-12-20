@@ -11,7 +11,7 @@ import type {
 import { useCommands } from '@/features/commands';
 import type { CommandDeclaration, Keybinding } from '@/features/commands';
 import { KIND_LOOKS } from '@/features/workflow-flow';
-import type { CanvasEditing, NodeMenuItem } from '@/features/workflow-flow';
+import type { CanvasEditing, NodeMenuItem, InsertAt } from '@/features/workflow-flow';
 import { logger } from '@/shared/logging/logger';
 import { InsertMenu } from '../components/ActionPicker';
 import { copySteps } from '../lib/document-gestures';
@@ -72,7 +72,7 @@ export function useCanvasEditing(input: CanvasEditingInput): CanvasEditingResult
   const [searching, setSearching] = useState(false);
   const [inserting, setInserting] = useState<{
     readonly edge: WorkflowGraphEdge;
-    readonly at: { readonly x: number; readonly y: number };
+    readonly at: InsertAt;
   } | null>(null);
 
   const selection = useMemo<ReadonlySet<string>>(

@@ -16,7 +16,10 @@ const TAB_KEYS: Readonly<Record<EditorTab, string>> = {
   permissions: 'workflowEditor.tab.permissions',
 };
 
-/** What the inspector shows: the step, the test, the history (plan 39, D-14) — on one line. */
+/**
+ * What the inspector shows: the step, the test, the versions, the permissions (plan 39, D-14; plan
+ * 42) — each tab whole, the row wrapping when the inspector is narrow.
+ */
 export function EditorTabs({
   tab,
   onTab,
@@ -32,7 +35,7 @@ export function EditorTabs({
       options={TABS.map((each) => [each, t(TAB_KEYS[each])] as const)}
       onChange={onTab}
       size="sm"
-      className="flex-nowrap border-b bg-sidebar p-1"
+      className="border-b bg-sidebar p-1 [&>button]:whitespace-nowrap"
     />
   );
 }

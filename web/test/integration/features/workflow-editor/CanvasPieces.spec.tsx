@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { ActionPicker } from '@/features/workflow-editor/components/ActionPicker';
+import { ActionPicker, InsertMenu } from '@/features/workflow-editor/components/ActionPicker';
 import {
   ConfigurationPanel,
   lineOfTop,
@@ -56,6 +56,31 @@ describe('the list of actions of the "+" — plan 40, B-07', () => {
     expect(screen.getByText(t('workflowEditor.palette.nothing'))).toBeInTheDocument();
     fireEvent.keyDown(search, { key: 'ArrowDown' });
     fireEvent.keyDown(search, { key: 'Escape' });
+  });
+});
+
+describe('where the list of the "+" opens — plan 42, F5', () => {
+  it('stands on the whole box of the "+", so a list turned upward never covers it', () => {
+    render(
+      <InsertMenu
+        at={{ x: 40, y: 120, height: 20 }}
+        actions={ACTIONS}
+        onPick={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    const anchor = document.querySelector<HTMLElement>('span.fixed[aria-hidden]');
+    expect(anchor?.style.top).toBe('100px');
+    expect(anchor?.style.height).toBe('20px');
+  });
+
+  it('stands on a point when it is given no height', () => {
+    render(
+      <InsertMenu at={{ x: 40, y: 120 }} actions={ACTIONS} onPick={vi.fn()} onClose={vi.fn()} />,
+    );
+    const anchor = document.querySelector<HTMLElement>('span.fixed[aria-hidden]');
+    expect(anchor?.style.top).toBe('120px');
+    expect(anchor?.style.height).toBe('1px');
   });
 });
 

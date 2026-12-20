@@ -158,7 +158,8 @@ test(`${engine.id} — a .yaml imported after its preview, activated reading its
   const importing = await importPreviewed(page, workflowFile('review-until-approved'));
   const preview = importing.getByRole('listitem');
   await expect(preview).toContainText(`review-until-approved.yaml — ${name}`);
-  await expect(preview.getByText(expected.valid, { exact: true })).toBeVisible();
+  // Valid — with the warnings of good practice it may carry, which never stop an import (plan 42).
+  await expect(preview.getByText(new RegExp(`^${expected.valid}( · |$)`))).toBeVisible();
   await imported(importing);
 
   // Nothing imported is ever on: it is turned on once its text was read.

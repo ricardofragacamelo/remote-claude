@@ -40,7 +40,10 @@
     "history": {
       "compare": "Compare version {{number}}",
       "version": "Version {{number}}",
-      "restore": "Restore"
+      "restore": "Restore",
+      "compareAction": "Compare v{{older}} and v{{newer}}",
+      "compareTitle": "Version {{older}} against version {{newer}}",
+      "close": "Close"
     },
     "test": {
       "button": "Test",

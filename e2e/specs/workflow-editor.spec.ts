@@ -1,18 +1,18 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import type { WorkflowVersion } from '@remote-claude/contracts';
 
-import { callApi } from '../fixtures/api';
 import { openSignedIn } from '../fixtures/auth';
 import { workbenchSuite } from '../fixtures/folder-tree';
 import { violationsOn } from '../fixtures/page-checks';
 import { twoTabs } from '../fixtures/tabs';
 import {
+  compareVersions,
   createWorkflow,
   newWorkflowBy,
   saveVersion,
   said,
   versionsOf,
+  versionText,
   withNoWorkflows,
 } from '../fixtures/workflows';
 import type { SavedWorkflow } from '../fixtures/workflows';
@@ -43,7 +43,14 @@ const expected = editor.expect as {
   saved: string;
   unreadable: string;
   conflict: { title: string; copy: string };
-  history: { compare: string; version: string; restore: string };
+  history: {
+    compare: string;
+    version: string;
+    restore: string;
+    compareAction: string;
+    compareTitle: string;
+    close: string;
+  };
   assist: { actionHelp: string; notify: string };
   create: { blank: string; title: string; name: string; confirm: string; emptyHelp: string };
   test: {
@@ -77,16 +84,6 @@ function handWritten(steps: string, head = ''): string {
 }
 
 const START = '  start:\n    action: notify\n    message: begin';
-
-/** The text of version [number] of [workflowId], as saved. */
-async function savedText(workflowId: string, number: number): Promise<string> {
-  const response = await callApi(
-    suite.user(),
-    `/workflows/${workflowId}/versions/${String(number)}`,
-  );
-  expect(response.status).toBe(200);
-  return ((await response.json()) as WorkflowVersion).source;
-}
 
 /** The editor of [workflowId], open, its drawing shown as the list of steps. */
 async function openEditor(page: Page, workflowId: string): Promise<void> {
@@ -162,7 +159,7 @@ test(`${editor.id} — steps added from the palette, linked and saved, the comme
   await exits.getByRole('button', { name: expected.exits.link }).click();
   await save(page, 2);
 
-  const text = await savedText(workflow.id, 2);
+  const text = await versionText(suite.user(), workflow.id, 2);
   expect(text.startsWith('# Written by hand — the editor keeps this line.\n')).toBe(true);
   for (const line of [
     '  notify:',
@@ -218,7 +215,7 @@ test(`${editor.id} — a step renamed in its form, its references with it (S-149
   await expect(page.locator('[data-step="begin"]')).toBeVisible();
   await save(page, 2);
 
-  const text = await savedText(workflow.id, 2);
+  const text = await versionText(suite.user(), workflow.id, 2);
   expect(text).toContain('  begin:');
   expect(text).toContain('next: begin');
   expect(text).toContain('steps.begin.status');
@@ -270,16 +267,17 @@ test(`${editor.id} — the versions compared, and the first restored as the thir
     .getByRole('button', { name: expected.tabs.history })
     .click();
   const versions = page.getByRole('region', { name: expected.tabs.history });
-  await versions.getByLabel(said(expected.history.compare, { number: 1 })).check();
-  await versions.getByLabel(said(expected.history.compare, { number: 2 })).check();
-  await expect(versions.locator('.monaco-diff-editor').first()).toBeVisible();
+  // The diff opens in its own window (plan 42, B-19).
+  const compared = await compareVersions(page, versions, expected.history, [1, 2]);
+  await expect(compared.locator('.monaco-diff-editor').first()).toBeVisible();
+  await compared.getByRole('button', { name: expected.history.close }).click();
 
   await versions
     .locator('[data-version="1"]')
     .getByRole('button', { name: expected.history.restore })
     .click();
   await expect.poll(() => versionsOf(suite.user(), workflow.id)).toEqual([3, 2, 1]);
-  expect(await savedText(workflow.id, 3)).toContain('message: begin');
+  expect(await versionText(suite.user(), workflow.id, 3)).toContain('message: begin');
 });
 
 test(`${editor.id} — a test with batches stops at a condition, goes on by the branch chosen (S-153)`, async ({
@@ -341,7 +339,7 @@ test(`${editor.id} — "New workflow" on an empty list makes one by its name and
 
   const workflowId = /\/workflows\/([^/]+)\/edit$/.exec(page.url())?.[1] ?? '';
   expect(await versionsOf(suite.user(), workflowId)).toEqual([1]);
-  const text = await savedText(workflowId, 1);
+  const text = await versionText(suite.user(), workflowId, 1);
   expect(text).toContain('name: "Made from the list"\n');
   expect(text).toContain('    action: notify\n');
 });

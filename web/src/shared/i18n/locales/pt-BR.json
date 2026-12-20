@@ -5489,7 +5489,7 @@
       "noteRepeated": "Outra nota já tem o id {{id}}: só a primeira é desenhada.",
       "sessionNeverClosed": "A sessão aberta por {{step}} fica aberta em algum caminho até o fim: nada a fecha.",
       "failureUnhandled": "{{step}} pode falhar e nada trata a falha: a execução para ali. Acrescente onError ou remediations.",
-      "loopUnbounded": "O laço {{step}} não tem maxVisits: ele repete até o teto da instalação.",
+      "loopUnbounded": "O laço {{step}} não tem maxIterations: ele repete até o teto da instalação.",
       "deliveryUnhandled": "Se a entrega de {{step}} falhar, nada a trata: a execução espera uma pessoa. Acrescente onError ou remediations.",
       "contentLeaving": "{{step}} manda para fora o conteúdo da conversa ou do projeto.",
       "scheduleFrequent": "O agendamento dispara {{perHour}} vezes por hora — mais de uma a cada 5 minutos, e cada execução custa.",
@@ -7079,6 +7079,7 @@
       "example": "ex.: {{example}}",
       "inserted": "Inserido {{value}}",
       "copied": "Copiado {{value}}",
+      "refused": "Não deu para copiar — selecione {{value}} e copie à mão.",
       "unavailable": "Não foi possível ler os dados deste passo ({{reason}}): os campos oferecem os passos anteriores e as entradas."
     },
     "dataGroup": {

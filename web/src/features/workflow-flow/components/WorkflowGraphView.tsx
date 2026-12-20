@@ -21,7 +21,7 @@ import { useTheme } from '@/shared/hooks/useTheme';
 import { closedGroups, hiddenBy, nodeTowards } from '../lib/flow-graph';
 import type { DrawnState } from '../lib/flow-graph';
 import { ACTION_DRAG, MINIMAP_FROM } from '../types/flow';
-import type { CanvasEditing, Move, WorkflowGraphViewProps } from '../types/flow';
+import type { CanvasEditing, InsertAt, Move, WorkflowGraphViewProps } from '../types/flow';
 import { FlowEdge } from './FlowEdge';
 import type { FlowEdgeType } from './FlowEdge';
 import { FlowNode } from './FlowNode';
@@ -220,7 +220,7 @@ function flowEdges(props: WorkflowGraphViewProps, hidden: ReadonlySet<string>): 
       ...(editing === undefined || !insertable(edge)
         ? {}
         : {
-            insert: (at: { x: number; y: number }) => {
+            insert: (at: InsertAt) => {
               editing.onInsertAsk(edge, at);
             },
           }),

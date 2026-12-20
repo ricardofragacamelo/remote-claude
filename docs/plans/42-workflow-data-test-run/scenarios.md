@@ -189,10 +189,10 @@ algo de verdade e sem que voltar uma versão ative algo sem revisão.
 
 | ID | Cenário | Dim | Nível | Erro esperado | Tarefa | Estado |
 |---|---|---|---|---|---|---|
-| S-129 | pela porta do usuário: dados e completar, testar a partir de um passo, simular falha | eq | e2e | — | B-23 | ⬜ |
-| S-130 | dois casos guardados, rodados juntos, um divergindo | est | e2e | — | B-23 | ⬜ |
-| S-131 | fechar a aba com texto não salvo e recuperar o rascunho | est | e2e | — | B-23 | ⬜ |
-| S-132 | executar do editor, onde mais falha, estimativa e permissões | eq | e2e | — | B-23 | ⬜ |
-| S-133 | comparar versões, ativar com diff, voltar à anterior e a linha do tempo, com o axe | est | e2e | — | B-23 | ⬜ |
-| S-139 | o editor com o modo Execução, a comparação de versões e a linha do tempo abertos não faz a página rolar, no desktop e no celular (`page-never-scrolls`, regra 15) | eq | e2e | — | B-23 | ⬜ |
+| S-129 | pela porta do usuário: dados e completar, testar a partir de um passo, simular falha | eq | e2e | — | B-23 | ✅ |
+| S-130 | dois casos guardados, rodados juntos, um divergindo | est | e2e | — | B-23 | ✅ |
+| S-131 | fechar a aba com texto não salvo e recuperar o rascunho | est | e2e | — | B-23 | ✅ |
+| S-132 | executar do editor, onde mais falha, estimativa e permissões | eq | e2e | — | B-23 | ✅ |
+| S-133 | comparar versões, ativar com diff, voltar à anterior e a linha do tempo, com o axe | est | e2e | — | B-23 | ✅ |
+| S-139 | o editor com o modo Execução, a comparação de versões e a linha do tempo abertos não faz a página rolar, no desktop e no celular (`page-never-scrolls`, regra 15) | eq | e2e | — | B-23 | ✅ |
 | S-134 | `pnpm verify:full` e `pnpm test:e2e:mobile` saem com 0 | eq | e2e | — | B-24 | ⬜ |

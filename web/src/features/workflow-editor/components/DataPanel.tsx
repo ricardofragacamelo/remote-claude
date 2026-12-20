@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Braces, Copy, CornerDownLeft } from 'lucide-react';
+import { Braces, Copy, CornerDownLeft, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { Badge } from '@/shared/components/Badge';
 import { InfoTip } from '@/shared/components/InfoTip';
+import { cn } from '@/shared/lib/utils';
 import { logger } from '@/shared/logging/logger';
 import { groupedOptions } from '../lib/scope-options';
 import type { ScopeOption } from '../lib/scope-options';
@@ -17,8 +18,14 @@ export interface DataPanelProps {
   readonly options: readonly ScopeOption[];
 }
 
-/** What the last click did: inserted into the field with the focus, or copied — said beside the list. */
-type Done = { readonly kind: 'inserted' | 'copied'; readonly value: string } | null;
+/**
+ * What the last click did: inserted into the field with the focus, copied, or the copy the browser
+ * refused — said beside the list, never only in the log.
+ */
+type Done = { readonly kind: 'inserted' | 'copied' | 'refused'; readonly value: string } | null;
+
+/** The icon of each outcome of a click. */
+const DONE_ICONS = { inserted: CornerDownLeft, copied: Copy, refused: TriangleAlert } as const;
 
 /** One value: its expression, its type, what it is and an example — a click inserts it. */
 function Item({
@@ -59,6 +66,33 @@ function Item({
   );
 }
 
+/** What the last click did, or how to use the list before any. */
+function DoneLine({ done }: { readonly done: Done }): React.JSX.Element {
+  const { t } = useTranslation();
+  if (done === null) {
+    return (
+      <p role="status" className="text-ui-xs text-muted-foreground">
+        {t('workflowEditor.data.how')}
+      </p>
+    );
+  }
+  const Icon = DONE_ICONS[done.kind];
+  return (
+    <p
+      role="status"
+      className={cn(
+        'flex items-center gap-1 text-ui-xs',
+        done.kind === 'refused' ? 'text-warning' : 'text-muted-foreground',
+      )}
+    >
+      <Icon aria-hidden className="size-3 shrink-0" />
+      <span className="select-text">
+        {t(`workflowEditor.data.${done.kind}`, { value: done.value })}
+      </span>
+    </p>
+  );
+}
+
 /**
  * "Available data" (plan 42, B-09, D-03, D-10): what the chosen step may read, by group — the inputs,
  * the steps before, those that only maybe ran, the batch, the run and the trigger —, each with its
@@ -83,6 +117,7 @@ export function DataPanel({ scope, options }: DataPanelProps): React.JSX.Element
       },
       (error: unknown) => {
         logger.debug({ op: 'workflowEditor.data.copy', err: String(error) }, 'copy refused');
+        setDone({ kind: 'refused', value: option.value });
       },
     );
   };
@@ -129,20 +164,7 @@ export function DataPanel({ scope, options }: DataPanelProps): React.JSX.Element
           </ul>
         </div>
       ))}
-      <p role="status" className="flex items-center gap-1 text-ui-xs text-muted-foreground">
-        {done === null ? (
-          t('workflowEditor.data.how')
-        ) : (
-          <>
-            {done.kind === 'inserted' ? (
-              <CornerDownLeft aria-hidden className="size-3" />
-            ) : (
-              <Copy aria-hidden className="size-3" />
-            )}
-            {t(`workflowEditor.data.${done.kind}`, { value: done.value })}
-          </>
-        )}
-      </p>
+      <DoneLine done={done} />
     </section>
   );
 }

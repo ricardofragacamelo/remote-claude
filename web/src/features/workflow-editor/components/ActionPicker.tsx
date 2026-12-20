@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { WorkflowAction } from '@remote-claude/contracts';
 
 import { CATEGORY_LOOKS, KIND_LOOKS, categoryOf } from '@/features/workflow-flow';
+import type { InsertAt } from '@/features/workflow-flow';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -94,7 +95,7 @@ export function InsertMenu({
   onPick,
   onClose,
 }: {
-  readonly at: { readonly x: number; readonly y: number };
+  readonly at: InsertAt;
   readonly actions: readonly WorkflowAction[];
   onPick(action: WorkflowAction): void;
   onClose(): void;
@@ -109,10 +110,11 @@ export function InsertMenu({
       }}
     >
       <DropdownMenuTrigger asChild>
+        {/* The box of the "+": the list goes below it or above it, never over it. */}
         <span
           aria-hidden
-          className="pointer-events-none fixed size-px"
-          style={{ left: at.x, top: at.y }}
+          className="pointer-events-none fixed w-px"
+          style={{ left: at.x, top: at.y - (at.height ?? 0), height: Math.max(1, at.height ?? 0) }}
         />
       </DropdownMenuTrigger>
       <ActionPicker actions={actions} onPick={onPick} />

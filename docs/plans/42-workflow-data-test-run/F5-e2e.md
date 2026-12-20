@@ -13,7 +13,7 @@ completos.
 Estado da task no fim do título: 🔲 não iniciada · 🔄 em andamento · ✅ concluída · ⛔ bloqueada.
 Sem marca, a task conta como 🔲. É daqui que `pnpm plan progress` tira os contadores.
 
-### B-23 — Web: o ciclo no editor 🔲
+### B-23 — Web: o ciclo no editor ✅
 
 `e2e/specs/workflow-data-test-run.spec.ts`:
 

@@ -1194,7 +1194,8 @@ de fluxo mais usados ([39 · D-02](../../plans/39-workflow-editor-redesign/decis
     sugestões do campo `template` e do **Inserir um valor** do `longTemplate`
     ([ADR-035](../shared/00-decisions.md#adr-035--o-formulário-do-editor-de-workflow-é-desenhado-pelo-tipo-de-cada-campo-até-o-fim)):
     nenhum segundo inseridor. No painel do inspetor, clicar num item insere a expressão no campo com o
-    foco, ou copia e avisa quando nenhum tem. No modo Texto, dentro de `{{ … }}`, o completar oferece o
+    foco, ou copia e avisa quando nenhum tem — e, quando o navegador recusa a cópia, diz isso na cor
+    de aviso, com o valor para copiar à mão. No modo Texto, dentro de `{{ … }}`, o completar oferece o
     escopo do passo onde está o cursor; fora de um passo, só as entradas; fora de `{{`, o completar de
     sempre;
   - **o teste a partir de um passo e as falhas simuladas**: o painel de teste tem **Começar em** e
@@ -1225,7 +1226,8 @@ de fluxo mais usados ([39 · D-02](../../plans/39-workflow-editor-redesign/decis
   - **a estimativa de custo** é uma faixa ("entre X e Y, pelas últimas N execuções"), somada pelo
     caminho do teste com as entradas do formulário, cada passo pelo histórico do agente que usaria
     hoje; diz quantos passos ficaram sem dados e não aparece sem nenhuma execução terminada;
-  - **Permissões**, aba do inspetor ao lado de Passo, Teste e Versões: autonomia, regras, sessões e
+  - **Permissões**, aba do inspetor ao lado de Passo, Teste e Versões (a linha das abas quebra num
+    inspetor estreito, cada aba inteira): autonomia, regras, sessões e
     pastas, o agente, o modelo e o esforço efetivos de cada sessão e responder (o padrão à vista quando
     vazio), o email (destino e conteúdo), o webhook (rótulo, origem, conteúdo, resposta lida), o
     agendamento (cron, fuso, próximas execuções) e os avisos — ao vivo, cada linha levando ao trecho do

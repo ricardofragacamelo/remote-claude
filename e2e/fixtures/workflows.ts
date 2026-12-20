@@ -7,6 +7,7 @@ import type {
   WorkflowDetailPayload,
   WorkflowListPayload,
   WorkflowRun,
+  WorkflowVersion,
 } from '@remote-claude/contracts';
 
 import { callApi } from './api';
@@ -169,6 +170,57 @@ export function saveVersion(
     },
     body: JSON.stringify({ yaml: text }),
   });
+}
+
+/** The version on of [workflowId] — `null` with none. */
+export async function activeVersion(
+  user: AuthenticatedUser,
+  workflowId: string,
+): Promise<number | null> {
+  const detail = await bodyOf<WorkflowDetailPayload>(
+    await callApi(user, `/workflows/${workflowId}`),
+    200,
+  );
+  return detail.active?.version ?? null;
+}
+
+/** The text of version [number] of [workflowId], as saved. */
+export async function versionText(
+  user: AuthenticatedUser,
+  workflowId: string,
+  number: number,
+): Promise<string> {
+  const response = await callApi(user, `/workflows/${workflowId}/versions/${String(number)}`);
+  return (await bodyOf<WorkflowVersion>(response, 200)).source;
+}
+
+/** The words of the comparison of two versions, as a scenario names them. */
+export interface ComparisonWords {
+  /** "Compare version {{number}}" — the check of a version. */
+  readonly compare: string;
+  /** "Compare v{{older}} and v{{newer}}" — the button. */
+  readonly compareAction: string;
+  /** "Version {{older}} against version {{newer}}" — the window. */
+  readonly compareTitle: string;
+}
+
+/**
+ * Versions [older] and [newer] checked in the list [versions] of the editor, and their comparison
+ * opened (plan 42, B-19): the window it opens in.
+ */
+export async function compareVersions(
+  page: Page,
+  versions: Locator,
+  words: ComparisonWords,
+  [older, newer]: readonly [number, number],
+): Promise<Locator> {
+  for (const number of [older, newer]) {
+    await versions.getByLabel(said(words.compare, { number })).check();
+  }
+  await versions.getByRole('button', { name: said(words.compareAction, { older, newer }) }).click();
+  const compared = page.getByRole('dialog', { name: said(words.compareTitle, { older, newer }) });
+  await expect(compared).toBeVisible();
+  return compared;
 }
 
 /** The version numbers of [workflowId], newest first. */

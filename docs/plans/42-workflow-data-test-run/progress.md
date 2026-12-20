@@ -20,7 +20,7 @@ F1 ████████████████████ 100%   ✅ concl
 F2 ████████████████████ 100%   ✅ concluída
 F3 ████████████████████ 100%   ✅ concluída
 F4 ████████████████████ 100%   ✅ concluída
-F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não iniciada
+F5 ██████████░░░░░░░░░░  50%   🔄 em andamento
 ```
 
 ---
@@ -36,8 +36,8 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 | [F2](F2-backend-run.md) | B-07, B-08 | 2/2 | ✅ |
 | [F3](F3-web-data-test.md) | B-09…B-14 | 6/6 | ✅ |
 | [F4](F4-web-run-versions.md) | B-15…B-22 | 8/8 | ✅ |
-| [F5](F5-e2e.md) | B-23, B-24 | 0/2 | 🔲 |
-| **Total** | **B-01…B-24** | **22/24** | 🔄 |
+| [F5](F5-e2e.md) | B-23, B-24 | 1/2 | 🔄 |
+| **Total** | **B-01…B-24** | **23/24** | 🔄 |
 
 ---
 
@@ -45,7 +45,7 @@ F5 ░░░░░░░░░░░░░░░░░░░░   0%   🔲 não
 
 | | Total | ⬜ | 🟡 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Matriz](scenarios.md) | 151 | 7 | 0 | 144 | 0 |
+| [Matriz](scenarios.md) | 151 | 1 | 0 | 150 | 0 |
 
 ---
 
@@ -56,7 +56,7 @@ Decisão em aberto impede **começar** a fase que depende dela — ver
 
 | | Total | 🔲 | 🔄 | ✅ | ⛔ |
 |---|---|---|---|---|---|
-| [Decisões](decisions.md) | 25 | 0 | 0 | 25 | 0 |
+| [Decisões](decisions.md) | 26 | 0 | 0 | 26 | 0 |
 
 ---
 
@@ -72,6 +72,9 @@ Um registro por **ciclo**, conforme o
 | 3 | 2026-12-19 | F0–F2 | — | — | — | `pnpm verify` verde (portões 1–7; cobertura 1 836 s): F0, F1 e F2 fechadas |
 | 4 | 2026-12-19 | F3 | — | — | — | `pnpm verify` verde no primeiro ciclo (portões 1–7; cobertura 1 814 s): F3 fechada |
 | 5 | 2026-12-19 | F4 | — | — | — | `pnpm verify` verde no primeiro ciclo (portões 1–7; cobertura 1 841 s): F4 fechada |
+| 6 | 2026-12-19 | F5 | 9 (e2e) — 356 passaram, 2 falharam | S-221 (plano 32): a prévia da importação diz "Valid · 1 warning(s)" desde os avisos de boas práticas; S-107 (plano 40): a lista do "+" virada para cima cobria o botão, e a soltura do clique escolhia o primeiro item | o S-221 aceita os avisos; a lista se ancora na caixa inteira do "+" (D-26) — os dois specs verdes sozinhos | vermelho → reinício do portão 1 |
+| 7 | 2026-12-19 | F5 | 9 (e2e) — 369 passaram, 1 falhou | S-228 (plano 32) achou cinco execuções "Say hello": o S-139 semeava o `say-hello` e o executava, e as execuções ficam depois que o workflow é apagado | o workflow semeado do S-139 tem nome próprio ("Never scrolls"); `page-never-scrolls` e `workflow-engine` verdes juntos, na ordem do portão | vermelho → reinício do portão 1 |
+| 8 | 2026-12-19 | F5 | — | — | — | `pnpm verify:full` verde (portões 1–11; cobertura 1 961 s, integração 1 159 s, e2e 370 passaram em 1 354 s) |
 
 ---
 

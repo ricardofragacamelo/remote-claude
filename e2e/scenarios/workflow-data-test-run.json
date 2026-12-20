@@ -1,0 +1,81 @@
+{
+  "id": "42·S-129…S-133",
+  "title": "data, test and run in the workflow editor, through the browser: a value inserted from the available data and by the completion; a test from a step and a simulated failure; two cases saved and run together, one taking another way; a draft recovered after the tab closed; a warning corrected; a run started from the editor and followed; where it fails most; the estimate; the permissions; two versions compared; an activation reviewed with its drawing; the previous version back; the timeline of a run with batches; and the axe over the new views",
+  "user": { "username": "dev", "password": "dev" },
+  "expect": {
+    "editorTitle": "Workflow editor",
+    "show": "Show",
+    "tabs": {
+      "step": "Step",
+      "test": "Test results",
+      "history": "Versions",
+      "permissions": "Permissions"
+    },
+    "list": "List",
+    "listLabel": "Steps of the workflow",
+    "modeText": "Text",
+    "save": "Save",
+    "saved": "Saved as version {{version}} — off until activated.",
+    "valid": "Valid",
+    "form": { "title": "Fields of {{step}}", "prompt": "Prompt" },
+    "data": { "title": "Available data", "inserted": "Inserted {{value}}" },
+    "test": {
+      "button": "Test",
+      "title": "Test",
+      "run": "Test the text",
+      "runFrom": "Test from {{step}}",
+      "from": "Begin at",
+      "addFailure": "Add a step that fails…",
+      "unfail": "Take {{step}} out of the failures",
+      "path": "Steps of the test",
+      "simulated": "Simulated failure",
+      "ended": "The flow would reach its end.",
+      "failed": "The flow would fail"
+    },
+    "cases": {
+      "name": "Name of the case",
+      "expect": "Expect the way this test went",
+      "save": "Save as a case",
+      "runAll": "Run all",
+      "list": "The test cases",
+      "passed": "Passed",
+      "diverged": "Took"
+    },
+    "draft": { "found": "A text you did not save", "recover": "Recover" },
+    "problems": {
+      "title": "Problems of the text",
+      "loop": "The loop {{step}} has no maxIterations",
+      "fix": "Fix"
+    },
+    "run": {
+      "button": "Run",
+      "form": "Run {{name}}",
+      "confirm": "Run",
+      "topic": "Topic (required)",
+      "mode": "Running",
+      "back": "Back to editing",
+      "succeeded": "Succeeded"
+    },
+    "failures": { "toggle": "Where it fails most", "runs": "Last {{count}} runs" },
+    "estimate": "by the last {{runs}} runs",
+    "permissions": {
+      "title": "Permissions",
+      "session": "Session {{step}}"
+    },
+    "history": {
+      "compare": "Compare version {{number}}",
+      "compareAction": "Compare v{{older}} and v{{newer}}",
+      "compareTitle": "Version {{older}} against version {{newer}}",
+      "drawing": "Drawing",
+      "close": "Close",
+      "activate": "Activate",
+      "back": "Back to v{{version}}"
+    },
+    "activation": {
+      "title": "Activate {{name}}",
+      "drawing": "Drawing",
+      "confirm": "Activate version {{version}}"
+    },
+    "gantt": { "tab": "Gantt", "title": "Timeline of the run" }
+  }
+}

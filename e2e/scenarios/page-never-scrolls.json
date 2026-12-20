@@ -24,6 +24,19 @@
       "/settings/webhooks",
       "/settings/environment",
       "/about"
-    ]
+    ],
+    "editor": {
+      "show": "Show",
+      "versions": "Versions",
+      "compare": "Compare version {{number}}",
+      "compareAction": "Compare v{{older}} and v{{newer}}",
+      "compareTitle": "Version {{older}} against version {{newer}}",
+      "close": "Close",
+      "run": "Run",
+      "runForm": "Run {{name}}",
+      "runConfirm": "Run",
+      "running": "Running",
+      "gantt": "Gantt"
+    }
   }
 }
